@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 
 import psycopg
+from cryptography.fernet import Fernet
 import pytest
 from psycopg.rows import dict_row
 
@@ -10,6 +11,8 @@ TEST_DATABASE_URL = os.environ.get(
 )
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 os.environ.setdefault("APP_ENV", "test")
+# A throwaway key so credential encryption works in tests.
+os.environ.setdefault("CREDENTIAL_KEY", Fernet.generate_key().decode())
 
 MIGRATIONS_DIR = Path(__file__).resolve().parents[2] / "db" / "migrations"
 
@@ -61,7 +64,9 @@ def committed(db_dsn):
         try:
             yield conn
         finally:
-            conn.execute("TRUNCATE app_user, sector, news, llm_model RESTART IDENTITY CASCADE")
+            conn.execute("TRUNCATE app_user, sector, news RESTART IDENTITY CASCADE")
+            # Keep the seeded model catalog; factory models are named model-N.
+            conn.execute("DELETE FROM llm_model WHERE model_code LIKE 'model-%'")
 
 
 @pytest.fixture
