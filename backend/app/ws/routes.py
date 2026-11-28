@@ -11,8 +11,16 @@ router = APIRouter()
 async def session_socket(websocket: WebSocket, session_id: int, user_id: str | None = None):
     with connect() as conn:
         user = ws_user(conn, user_id)
+        # The session owner, or anyone with a competitor in a competition on this session.
         owns = user is not None and conn.execute(
-            "SELECT 1 FROM sim_session WHERE id = %s AND owner_user_id = %s", (session_id, user)
+            """
+            SELECT 1 FROM sim_session s WHERE s.id = %(sid)s AND (s.owner_user_id = %(uid)s OR EXISTS (
+                SELECT 1 FROM competition comp
+                JOIN competitor c ON c.competition_id = comp.id
+                JOIN portfolio p ON p.id = c.portfolio_id
+                LEFT JOIN agent a ON a.id = c.agent_id
+                WHERE comp.session_id = s.id AND coalesce(a.owner_user_id, p.user_id) = %(uid)s))
+            """, {"sid": session_id, "uid": user},
         ).fetchone() is not None
     if not owns:
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION)

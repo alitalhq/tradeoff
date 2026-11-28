@@ -170,6 +170,13 @@
         "error": {
           "anyOf": [
             {
+              "enum": [
+                "timeout",
+                "credentials_unavailable",
+                "refusal",
+                "invalid_reply",
+                "provider_error"
+              ],
               "type": "string"
             },
             {

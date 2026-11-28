@@ -14,6 +14,9 @@ FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.I)
 
 
 class DecisionError(Exception):
+    REASONS = frozenset({"invalid_json", "invalid_shape", "too_many_actions", "unknown_symbol",
+                         "invalid_side", "invalid_percent"})
+
     def __init__(self, reason: str) -> None:
         super().__init__(reason)
         self.reason = reason

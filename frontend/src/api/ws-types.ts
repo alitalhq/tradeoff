@@ -41,7 +41,7 @@ export type QtyDelta = string;
 export type Type5 = "adjustment";
 export type Actions = number;
 export type CompetitorId = number;
-export type Error = string | null;
+export type Error = ("timeout" | "credentials_unavailable" | "refusal" | "invalid_reply" | "provider_error") | null;
 export type SimTime1 = string;
 export type Type6 = "decision";
 

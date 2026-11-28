@@ -99,9 +99,10 @@ def test_restart_mid_round_calls_only_undecided(committed, comp):
 
 
 def test_failure_recorded_redacted_without_orders(committed, comp):
-    run_round_if_due(comp["session"], complete=FakeLlm([RuntimeError(f"boom with {KEY}")]))
+    messages = run_round_if_due(comp["session"], complete=FakeLlm([RuntimeError(f"boom with {KEY}")]))
     [d] = decisions(committed, comp["competitor"])
-    assert d["error"] and KEY not in d["error"]
+    assert d["error"] == "call_failed: RuntimeError"
+    assert messages[0].error == "provider_error"
     assert committed.execute("SELECT count(*) AS n FROM trade_order").fetchone()["n"] == 0
 
 
@@ -150,3 +151,14 @@ def test_equity_values(committed, comp):
     row = committed.execute("SELECT equity FROM competitor_equity WHERE competitor_id = %s",
                             (comp["competitor"],)).fetchone()
     assert row["equity"] == Decimal("1000.00")
+
+
+def test_broadcast_carries_only_an_error_code(committed, comp):
+    messages = run_round_if_due(comp["session"], complete=FakeLlm([LlmError("http_402: account acme overdrawn")]))
+    assert messages[0].error == "provider_error"
+    assert decisions(committed, comp["competitor"])[0]["error"] == "http_402: account acme overdrawn"
+
+
+def test_invalid_reply_broadcast_code(committed, comp):
+    messages = run_round_if_due(comp["session"], complete=FakeLlm(["nope"]))
+    assert messages[0].error == "invalid_reply"

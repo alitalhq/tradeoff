@@ -5,7 +5,7 @@ import { ApiError } from "./errors";
 type Result<T> = { data?: T; error?: unknown; response: Response };
 
 /** Turn an openapi-fetch result into data or a thrown ApiError. */
-async function unwrap<T>(call: Promise<Result<T>>): Promise<T> {
+export async function unwrap<T>(call: Promise<Result<T>>): Promise<T> {
   const { data, error, response } = await call;
   if (!response.ok) throw ApiError.from(response.status, error ?? null);
   return data as T;

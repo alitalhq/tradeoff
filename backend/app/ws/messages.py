@@ -63,7 +63,7 @@ class DecisionMessage(_Message):
     competitor_id: int
     sim_time: datetime
     actions: int
-    error: str | None
+    error: Literal["timeout", "credentials_unavailable", "refusal", "invalid_reply", "provider_error"] | None
 
 
 ServerMessage = Annotated[

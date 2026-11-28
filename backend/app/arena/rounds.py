@@ -110,7 +110,7 @@ def _call_all(jobs: list[_Job], complete) -> None:
         except llm.LlmError as exc:
             job.error = redact(str(exc), job.key or "")[:500]
         except Exception as exc:  # a provider adapter bug must not stop the round
-            job.error = redact(f"call_failed: {exc}", job.key or "")[:500]
+            job.error = f"call_failed: {type(exc).__name__}"
             log.warning("agent call failed for competitor %s: %s", job.competitor_id, job.error)
     pool.shutdown(wait=False, cancel_futures=True)
 
@@ -145,7 +145,19 @@ def _record(conn, job: _Job, clock: datetime) -> DecisionMessage:
                          "VALUES (%s, %s, %s, %s)", (job.agent_id, decision_id, decision.lesson, clock))
     else:
         _disable_after_failures(conn, job.competitor_id, clock)
-    return DecisionMessage(competitor_id=job.competitor_id, sim_time=clock, actions=placed, error=job.error)
+    return DecisionMessage(competitor_id=job.competitor_id, sim_time=clock, actions=placed,
+                           error=error_code(job.error))
+
+
+def error_code(error: str | None) -> str | None:
+    """Coarse category for broadcast; the full text stays in agent_decision for the owner."""
+    if error is None:
+        return None
+    if error in ("timeout", "credentials_unavailable", "refusal"):
+        return error
+    if error in DecisionError.REASONS:
+        return "invalid_reply"
+    return "provider_error"
 
 
 def _disable_after_failures(conn, competitor_id: int, clock: datetime) -> None:
