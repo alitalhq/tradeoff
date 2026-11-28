@@ -61,6 +61,9 @@ def pause(*, session_id: int, background: BackgroundTasks, user_id: int = Depend
 @router.post("/step", response_model=SessionOut, responses=CONFLICT)
 def step(*, session_id: int, user_id: int = Depends(get_current_user), conn: Conn):
     load_session(conn, session_id, user_id)
+    if conn.execute("SELECT 1 FROM competition WHERE session_id = %s", (session_id,)).fetchone():
+        # Stepping would move the clock past decision rounds while agents are frozen.
+        raise _conflict("competition_session")
     # Release the request transaction so the tick's own connection can take the session lock.
     conn.commit()
     try:

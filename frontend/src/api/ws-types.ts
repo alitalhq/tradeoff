@@ -1,6 +1,7 @@
 /* Generated from contracts/ws-schema.json. Do not edit. */
 
-export type WsSchema = ClockMessage | BarMessage | NewsMessage | FillMessage | PeriodMessage | AdjustmentMessage;
+export type WsSchema =
+  ClockMessage | BarMessage | NewsMessage | FillMessage | PeriodMessage | AdjustmentMessage | DecisionMessage;
 export type SimTime = string;
 export type Status = "created" | "running" | "paused" | "awaiting_limits" | "finished";
 export type Type = "clock";
@@ -38,6 +39,11 @@ export type CashDelta = string;
 export type PortfolioId = number;
 export type QtyDelta = string;
 export type Type5 = "adjustment";
+export type Actions = number;
+export type CompetitorId = number;
+export type Error = string | null;
+export type SimTime1 = string;
+export type Type6 = "decision";
 
 export interface ClockMessage {
   sim_time: SimTime;
@@ -93,4 +99,14 @@ export interface AdjustmentMessage {
   portfolio_id: PortfolioId;
   qty_delta: QtyDelta;
   type: Type5;
+}
+/**
+ * An agent decided (or failed to). Carries no prompt or rationale; those stay with the owner.
+ */
+export interface DecisionMessage {
+  actions: Actions;
+  competitor_id: CompetitorId;
+  error: Error;
+  sim_time: SimTime1;
+  type: Type6;
 }

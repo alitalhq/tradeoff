@@ -9,6 +9,7 @@ import logging
 import threading
 from collections.abc import Awaitable, Callable
 
+from app.arena.rounds import run_round_if_due
 from app.db import connect
 from app.replay.engine import ReplayError, TickResult, run_tick
 from app.ws.hub import hub
@@ -36,8 +37,10 @@ def running_session_ids() -> list[int]:
 class ReplayRunner:
     def __init__(self, tick: Callable[[int], TickResult] = run_tick, publish=hub.publish,
                  sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
-                 pause: Callable[[int], None] = pause_session) -> None:
+                 pause: Callable[[int], None] = pause_session,
+                 round_hook: Callable[[int], list] = run_round_if_due) -> None:
         self._tick, self._publish, self._sleep, self._pause = tick, publish, sleep, pause
+        self._round = round_hook
         self._loop: asyncio.AbstractEventLoop | None = None
         self._tasks: dict[int, asyncio.Task] = {}
         self._lock = threading.Lock()
@@ -74,6 +77,9 @@ class ReplayRunner:
         failures = 0
         while True:
             try:
+                # Agents decide at the current clock before it moves (lockstep rounds).
+                for msg in await asyncio.to_thread(self._round, session_id):
+                    self._publish(session_id, msg)
                 result = await asyncio.to_thread(self._tick, session_id)
             except ReplayError:
                 return

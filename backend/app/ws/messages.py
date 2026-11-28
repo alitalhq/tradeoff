@@ -57,8 +57,17 @@ class AdjustmentMessage(_Message):
     cash_delta: Money
 
 
+class DecisionMessage(_Message):
+    """An agent decided (or failed to). Carries no prompt or rationale; those stay with the owner."""
+    type: Literal["decision"] = "decision"
+    competitor_id: int
+    sim_time: datetime
+    actions: int
+    error: str | None
+
+
 ServerMessage = Annotated[
-    Union[ClockMessage, BarMessage, NewsMessage, FillMessage, PeriodMessage, AdjustmentMessage],
+    Union[ClockMessage, BarMessage, NewsMessage, FillMessage, PeriodMessage, AdjustmentMessage, DecisionMessage],
     Field(discriminator="type"),
 ]
 server_message_adapter: TypeAdapter = TypeAdapter(ServerMessage)
