@@ -59,7 +59,8 @@ class _Job:
     reply: llm.LlmReply | None = None
 
 
-def run_round_if_due(session_id: int, *, complete=llm.complete) -> list[ServerMessage]:
+def run_round_if_due(session_id: int, *, complete=None) -> list[ServerMessage]:
+    complete = complete or llm.complete
     with connect() as conn:
         due = conn.execute(DUE_SQL, (session_id,)).fetchone()
         if due is None or due["status"] != "running":
