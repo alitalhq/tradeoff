@@ -36,7 +36,7 @@ def test_market_order_fills_at_next_bar_open(db, ctx):
     make_bar(db, ctx["asset"], D1 + DAY, open_=107, high=110, low=104, close=108)
     advance(db, ctx["session"], D1 + 2 * DAY)
     assert fill_pending_orders(db, ctx["session"]) == [
-        FillResult(order_id=order, status="filled", price=Decimal("107.0000"), reason=None)
+        FillResult(order_id=order, portfolio_id=ctx["portfolio"], status="filled", price=Decimal("107.0000"), reason=None)
     ]
 
 
@@ -96,7 +96,7 @@ def test_buy_beyond_cash_rejected_as_insufficient_cash(db, ctx):
     make_bar(db, ctx["asset"], D1 + DAY, open_=107)
     advance(db, ctx["session"], D1 + 2 * DAY)
     [result] = fill_pending_orders(db, ctx["session"])
-    assert result == FillResult(order_id=order, status="rejected", price=None, reason="insufficient_cash")
+    assert result == FillResult(order_id=order, portfolio_id=ctx["portfolio"], status="rejected", price=None, reason="insufficient_cash")
 
 
 def test_concurrent_fills_cannot_overdraw(db_dsn, committed):

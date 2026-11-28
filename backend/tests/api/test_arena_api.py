@@ -213,3 +213,16 @@ def test_ws_member_allowed_stranger_rejected(client, competition, model_id, comm
         with client.websocket_connect(f"/ws/sessions/{competition['session_id']}?user_id={stranger}") as ws:
             ws.receive_text()
     assert closed.value.code == 1008
+
+
+def test_strategy_frozen_while_competing(client, auth, competition, model_id, committed):
+    joiner = headers(make_user(committed))
+    with_key(client, joiner)
+    agent = create_agent(client, joiner, model_id).json()
+    client.post(f"/api/competitions/{competition['id']}/join", json={"agent_id": agent["id"]}, headers=joiner)
+    assert client.patch(f"/api/agents/{agent['id']}", json={"strategy_prompt": "Before start."},
+                        headers=joiner).status_code == 200
+    client.post(f"/api/competitions/{competition['id']}/start", headers=auth)
+    r = client.patch(f"/api/agents/{agent['id']}", json={"strategy_prompt": "TKR_01 is Apple"}, headers=joiner)
+    assert r.status_code == 409 and r.json()["detail"]["reason"] == "agent_competing"
+    assert client.patch(f"/api/agents/{agent['id']}", json={"name": "Renamed"}, headers=joiner).status_code == 200

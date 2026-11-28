@@ -90,6 +90,13 @@ def create_agent(*, body: AgentIn, user_id: int = Depends(get_current_user), con
 @router.patch("/{agent_id}", response_model=AgentOut, responses={409: {}})
 def update_agent(*, agent_id: int, body: AgentPatch, user_id: int = Depends(get_current_user), conn: Conn):
     current = _load(conn, agent_id, user_id)
+    if body.strategy_prompt is not None and body.strategy_prompt != current["strategy_prompt"] and conn.execute(
+        "SELECT 1 FROM competitor c JOIN competition comp ON comp.id = c.competition_id "
+        "JOIN sim_session s ON s.id = comp.session_id "
+        "WHERE c.agent_id = %s AND s.status NOT IN ('created', 'finished') LIMIT 1", (agent_id,),
+    ).fetchone():
+        # A mid-run edit could feed the agent what its owner learned by watching the competition.
+        raise _conflict("agent_competing")
     model_id = body.model_id or current["model_id"]
     cred = _credential_for(conn, user_id, model_id)
     _write(conn, "UPDATE agent SET name = %s, model_id = %s, credential_id = %s, strategy_prompt = %s "

@@ -11,7 +11,8 @@ ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
 ANTHROPIC_VERSION = "2026-10-21"
 OPENAI_URL = "https://api.openai.com/v1/responses"
 GOOGLE_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-MAX_OUTPUT_TOKENS = 4000
+# Thinking counts against the cap on current models; only generated tokens are billed.
+MAX_OUTPUT_TOKENS = 16000
 RETRY_STATUSES = {429, 500, 502, 503, 504}
 RETRY_DELAY = 1.0
 
@@ -65,6 +66,8 @@ def _anthropic(model, key, system, user, schema):
 def _anthropic_reply(data):
     if data.get("stop_reason") == "refusal":
         raise LlmError("refusal")
+    if data.get("stop_reason") == "max_tokens":
+        raise LlmError("truncated")
     text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
     usage = data.get("usage", {})
     return text, usage.get("input_tokens"), usage.get("output_tokens")
@@ -77,6 +80,8 @@ def _openai(model, key, system, user, schema):
 
 
 def _openai_reply(data):
+    if data.get("status") == "incomplete":
+        raise LlmError("truncated")
     text = "".join(c.get("text", "") for item in data.get("output", []) if item.get("type") == "message"
                    for c in item.get("content", []) if c.get("type") == "output_text")
     usage = data.get("usage", {})

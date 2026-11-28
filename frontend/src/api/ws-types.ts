@@ -24,6 +24,7 @@ export type Summary = string;
 export type Url = string;
 export type Type2 = "news";
 export type OrderId = number;
+export type PortfolioId = number;
 export type Price = string | null;
 export type Reason = string | null;
 export type Status1 = "filled" | "rejected";
@@ -36,12 +37,13 @@ export type Type4 = "period";
 export type ActionType = "split" | "dividend";
 export type AssetId2 = number;
 export type CashDelta = string;
-export type PortfolioId = number;
+export type PortfolioId1 = number;
 export type QtyDelta = string;
 export type Type5 = "adjustment";
 export type Actions = number;
 export type CompetitorId = number;
-export type Error = ("timeout" | "credentials_unavailable" | "refusal" | "invalid_reply" | "provider_error") | null;
+export type Error =
+  ("timeout" | "credentials_unavailable" | "refusal" | "truncated" | "invalid_reply" | "provider_error") | null;
 export type SimTime1 = string;
 export type Type6 = "decision";
 
@@ -80,6 +82,7 @@ export interface NewsItem {
 }
 export interface FillMessage {
   order_id: OrderId;
+  portfolio_id: PortfolioId;
   price: Price;
   reason: Reason;
   status: Status1;
@@ -96,7 +99,7 @@ export interface AdjustmentMessage {
   action_type: ActionType;
   asset_id: AssetId2;
   cash_delta: CashDelta;
-  portfolio_id: PortfolioId;
+  portfolio_id: PortfolioId1;
   qty_delta: QtyDelta;
   type: Type5;
 }

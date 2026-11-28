@@ -63,9 +63,15 @@ def run_round_if_due(session_id: int, *, complete=None) -> list[ServerMessage]:
     complete = complete or llm.complete
     with connect() as conn:
         due = conn.execute(DUE_SQL, (session_id,)).fetchone()
-        if due is None or due["status"] != "running":
+        if due is None or due["status"] not in ("running", "finished"):
             return []
         clock: datetime = due["sim_time"]
+        if due["status"] == "finished":
+            # Final standings: one snapshot at the end, no agent calls.
+            if due["last_round"] != clock:
+                with conn.transaction():
+                    _snapshot_equity(conn, due["competition_id"], session_id)
+            return []
         if due["last_round"] is not None and clock < due["last_round"] + due["decision_interval"]:
             return []
         if due["last_round"] == clock:
@@ -154,7 +160,7 @@ def error_code(error: str | None) -> str | None:
     """Coarse category for broadcast; the full text stays in agent_decision for the owner."""
     if error is None:
         return None
-    if error in ("timeout", "credentials_unavailable", "refusal"):
+    if error in ("timeout", "credentials_unavailable", "refusal", "truncated"):
         return error
     if error in DecisionError.REASONS:
         return "invalid_reply"

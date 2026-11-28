@@ -16,6 +16,7 @@ LESSON_COUNT = 5
 NAME_SUFFIXES = re.compile(r"[,.]?\s+(inc|corp|corporation|co|company|ltd|plc|holdings|group)\.?$", re.I)
 ANY_MASK = re.compile(r"\bTKR_\d+\b")
 ISO_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}(T[\d:.+Z-]*)?\b")
+YEAR = re.compile(r"\b(19|20)\d{2}\b")
 
 SYSTEM_PROMPT = """You are a trading agent in a stock market simulation. You manage one portfolio.
 Each turn you receive market data up to the current moment and decide what to do.
@@ -72,12 +73,16 @@ class _Masker:
         return value
 
     def lesson(self, value: str) -> str:
-        """Lessons may come from other competitions: strip foreign masks and dates as well."""
-        value = ANY_MASK.sub("[ticker]", value)
+        """Lessons may come from other competitions: strip foreign masks as well."""
+        return self.user_text(ANY_MASK.sub("[ticker]", value), keep_masks=False)
+
+    def user_text(self, value: str, keep_masks: bool = True) -> str:
+        """Free text written by people or agents: names, symbols, dates and years are hidden."""
         if not self.anonymized:
             return value
-        value = ISO_DATE.sub("[date]", value)
-        return ANY_MASK.sub("[ticker]", self.text(value))
+        value = YEAR.sub("[year]", ISO_DATE.sub("[date]", value))
+        value = self.text(value)
+        return value if keep_masks else ANY_MASK.sub("[ticker]", value)
 
 
 def _day(at: datetime, start: datetime, anonymized: bool) -> str:
@@ -182,7 +187,7 @@ def build_context(conn: psycopg.Connection, competitor_id: int) -> Context:
     if lessons:
         lines += ["", "Your earlier lessons:"] + [f"- {masker.lesson(text)}" for text in lessons]
 
-    user = (f"Your strategy:\n{c['strategy_prompt'] or ''}\n\n<data>\n" + "\n".join(lines)
+    user = (f"Your strategy:\n{masker.user_text(c['strategy_prompt'] or '')}\n\n<data>\n" + "\n".join(lines)
             + f"\n</data>\n\nSymbols you may trade: {', '.join(shown.values())}")
     return Context(SYSTEM_PROMPT, user, max_ts, {sym: asset_id for asset_id, sym in shown.items()})
 

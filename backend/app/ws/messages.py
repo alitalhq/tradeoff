@@ -34,6 +34,7 @@ class NewsMessage(_Message):
 
 class FillMessage(_Message):
     type: Literal["fill"] = "fill"
+    portfolio_id: int
     order_id: int
     status: Literal["filled", "rejected"]
     price: Money | None
@@ -63,7 +64,8 @@ class DecisionMessage(_Message):
     competitor_id: int
     sim_time: datetime
     actions: int
-    error: Literal["timeout", "credentials_unavailable", "refusal", "invalid_reply", "provider_error"] | None
+    error: Literal["timeout", "credentials_unavailable", "refusal", "truncated", "invalid_reply",
+                   "provider_error"] | None
 
 
 ServerMessage = Annotated[

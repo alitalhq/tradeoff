@@ -162,3 +162,14 @@ def test_broadcast_carries_only_an_error_code(committed, comp):
 def test_invalid_reply_broadcast_code(committed, comp):
     messages = run_round_if_due(comp["session"], complete=FakeLlm(["nope"]))
     assert messages[0].error == "invalid_reply"
+
+
+def test_finished_session_gets_a_final_snapshot(committed, comp):
+    run_round_if_due(comp["session"], complete=FakeLlm([BUY]))
+    end = committed.execute("SELECT end_at FROM sim_session WHERE id = %s", (comp["session"],)).fetchone()["end_at"]
+    committed.execute("UPDATE sim_session SET sim_time = end_at, status = 'finished' WHERE id = %s", (comp["session"],))
+    llm = FakeLlm([BUY])
+    assert run_round_if_due(comp["session"], complete=llm) == []
+    assert llm.calls == []
+    assert equity_times(committed, comp["competitor"])[-1] == end
+    assert equity_times(committed, comp["human"])[-1] == end

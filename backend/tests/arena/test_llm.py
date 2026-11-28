@@ -122,3 +122,21 @@ def test_unknown_provider():
 def test_empty_reply_is_an_error():
     with pytest.raises(LlmError, match="empty_reply"):
         complete("Google", "m", KEY, "s", "u", client=client_for(ok({"candidates": []})))
+
+
+def test_anthropic_truncated_reply():
+    cut = {**ANTHROPIC_REPLY, "stop_reason": "max_tokens"}
+    with pytest.raises(LlmError, match="truncated"):
+        complete("Anthropic", "m", KEY, "s", "u", client=client_for(ok(cut)))
+
+
+def test_openai_incomplete_reply():
+    cut = {**OPENAI_REPLY, "status": "incomplete"}
+    with pytest.raises(LlmError, match="truncated"):
+        complete("OpenAI", "m", KEY, "s", "u", client=client_for(ok(cut)))
+
+
+def test_output_cap_leaves_room_for_thinking():
+    seen = []
+    complete("Anthropic", "m", KEY, "s", "u", client=client_for(capture(ANTHROPIC_REPLY, seen)))
+    assert json.loads(seen[0].content)["max_tokens"] >= 16000

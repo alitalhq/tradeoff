@@ -94,6 +94,10 @@ class ReplayRunner:
             failures = 0
             for msg in result.messages:
                 self._publish(session_id, msg)
+            if result.status == "finished":
+                # Lets a competition take its final equity snapshot at end_at.
+                for msg in await asyncio.to_thread(self._round, session_id):
+                    self._publish(session_id, msg)
             if result.status != "running":
                 return
             await self._sleep(1 / float(result.speed))

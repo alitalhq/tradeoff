@@ -123,7 +123,7 @@ def test_resume_running_picks_up_running_replays(committed):
 def test_round_runs_before_each_tick():
     f = Fakes([result("running"), result("finished")])
     asyncio.run(_run(f.runner()))
-    assert f.rounds == [0, 1]
+    assert f.rounds == [0, 1, 2]  # before each tick, and once more after the finishing tick
 
 
 def test_round_messages_published_before_tick_messages():
@@ -131,4 +131,4 @@ def test_round_messages_published_before_tick_messages():
     runner = f.runner()
     runner._round = lambda sid: [ClockMessage(sim_time=T, status="paused")]
     asyncio.run(_run(runner))
-    assert f.published == [(1, "paused"), (1, "finished")]
+    assert f.published == [(1, "paused"), (1, "finished"), (1, "paused")]
