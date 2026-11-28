@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 import psycopg
 import pytest
 
-from tests.factories import (add_competitor, make_agent, make_asset, make_competition, make_credential,
+from tests.factories import (add_session_asset, add_competitor, make_agent, make_asset, make_competition, make_credential,
                              make_model, make_session, make_user)
 
 T0 = datetime(2019, 1, 2, 21, 0, tzinfo=timezone.utc)
@@ -38,6 +38,8 @@ def test_decision_cannot_see_future(db, arena):
 
 def test_masked_symbol_unique_per_competition(db, arena):
     a, b = make_asset(db), make_asset(db)
+    for asset in (a, b):
+        add_session_asset(db, arena["session"], asset)
     sql = "INSERT INTO competition_asset (competition_id, asset_id, masked_symbol) VALUES (%s, %s, 'TKR_01')"
     db.execute(sql, (arena["competition"], a))
     with pytest.raises(psycopg.errors.UniqueViolation):
