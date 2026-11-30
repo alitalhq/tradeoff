@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import market, orders, replay, sessions
+from app.api import agents, competitions, credentials, market, orders, replay, sessions
 from app.config import get_settings
 from app.db import connect
 from app.replay.runner import runner
@@ -25,6 +25,9 @@ app.include_router(sessions.router, prefix="/api")
 app.include_router(orders.router, prefix="/api")
 app.include_router(market.router, prefix="/api")
 app.include_router(replay.router, prefix="/api")
+app.include_router(credentials.router, prefix="/api")
+app.include_router(agents.router, prefix="/api")
+app.include_router(competitions.router, prefix="/api")
 app.include_router(ws_routes.router)
 
 

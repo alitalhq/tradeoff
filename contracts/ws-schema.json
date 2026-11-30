@@ -156,10 +156,66 @@
       "title": "ClockMessage",
       "type": "object"
     },
+    "DecisionMessage": {
+      "description": "An agent decided (or failed to). Carries no prompt or rationale; those stay with the owner.",
+      "properties": {
+        "actions": {
+          "title": "Actions",
+          "type": "integer"
+        },
+        "competitor_id": {
+          "title": "Competitor Id",
+          "type": "integer"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "enum": [
+                "timeout",
+                "credentials_unavailable",
+                "refusal",
+                "truncated",
+                "invalid_reply",
+                "provider_error"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error"
+        },
+        "sim_time": {
+          "format": "date-time",
+          "title": "Sim Time",
+          "type": "string"
+        },
+        "type": {
+          "const": "decision",
+          "default": "decision",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "competitor_id",
+        "sim_time",
+        "actions",
+        "error"
+      ],
+      "title": "DecisionMessage",
+      "type": "object"
+    },
     "FillMessage": {
       "properties": {
         "order_id": {
           "title": "Order Id",
+          "type": "integer"
+        },
+        "portfolio_id": {
+          "title": "Portfolio Id",
           "type": "integer"
         },
         "price": {
@@ -201,6 +257,7 @@
       },
       "required": [
         "type",
+        "portfolio_id",
         "order_id",
         "status",
         "price",
@@ -310,6 +367,7 @@
       "adjustment": "#/$defs/AdjustmentMessage",
       "bar": "#/$defs/BarMessage",
       "clock": "#/$defs/ClockMessage",
+      "decision": "#/$defs/DecisionMessage",
       "fill": "#/$defs/FillMessage",
       "news": "#/$defs/NewsMessage",
       "period": "#/$defs/PeriodMessage"
@@ -334,6 +392,9 @@
     },
     {
       "$ref": "#/$defs/AdjustmentMessage"
+    },
+    {
+      "$ref": "#/$defs/DecisionMessage"
     }
   ]
 }

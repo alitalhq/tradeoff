@@ -140,7 +140,8 @@ def advance(conn: psycopg.Connection, session_id: int, *, manual: bool = False) 
     messages += [AdjustmentMessage(portfolio_id=a["portfolio_id"], asset_id=a["asset_id"],
                                    action_type=a["action_type"], qty_delta=a["qty_delta"],
                                    cash_delta=a["cash_delta"]) for a in adjustments]
-    messages += [FillMessage(order_id=f.order_id, status=f.status, price=f.price, reason=f.reason)
+    messages += [FillMessage(portfolio_id=f.portfolio_id, order_id=f.order_id, status=f.status,
+                             price=f.price, reason=f.reason)
                  for f in fills]
     messages += period_messages
     return TickResult(status, new, s["speed"], messages)

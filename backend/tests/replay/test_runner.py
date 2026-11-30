@@ -17,7 +17,7 @@ def result(status, speed="2"):
 class Fakes:
     def __init__(self, results):
         self.results = list(results)
-        self.ticks, self.published, self.sleeps, self.paused = [], [], [], []
+        self.ticks, self.published, self.sleeps, self.paused, self.rounds = [], [], [], [], []
 
     def tick(self, sid):
         self.ticks.append(sid)
@@ -35,8 +35,13 @@ class Fakes:
     def pause(self, sid):
         self.paused.append(sid)
 
+    def round(self, sid):
+        self.rounds.append(len(self.ticks))
+        return []
+
     def runner(self):
-        return ReplayRunner(tick=self.tick, publish=self.publish, sleep=self.sleep, pause=self.pause)
+        return ReplayRunner(tick=self.tick, publish=self.publish, sleep=self.sleep, pause=self.pause,
+                            round_hook=self.round)
 
 
 async def _run(runner, sid=1):
@@ -113,3 +118,17 @@ def test_resume_running_picks_up_running_replays(committed):
 
     asyncio.run(go())
     assert f.ticks == [running]
+
+
+def test_round_runs_before_each_tick():
+    f = Fakes([result("running"), result("finished")])
+    asyncio.run(_run(f.runner()))
+    assert f.rounds == [0, 1, 2]  # before each tick, and once more after the finishing tick
+
+
+def test_round_messages_published_before_tick_messages():
+    f = Fakes([result("finished")])
+    runner = f.runner()
+    runner._round = lambda sid: [ClockMessage(sim_time=T, status="paused")]
+    asyncio.run(_run(runner))
+    assert f.published == [(1, "paused"), (1, "finished"), (1, "paused")]

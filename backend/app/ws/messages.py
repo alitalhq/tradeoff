@@ -34,6 +34,7 @@ class NewsMessage(_Message):
 
 class FillMessage(_Message):
     type: Literal["fill"] = "fill"
+    portfolio_id: int
     order_id: int
     status: Literal["filled", "rejected"]
     price: Money | None
@@ -57,8 +58,18 @@ class AdjustmentMessage(_Message):
     cash_delta: Money
 
 
+class DecisionMessage(_Message):
+    """An agent decided (or failed to). Carries no prompt or rationale; those stay with the owner."""
+    type: Literal["decision"] = "decision"
+    competitor_id: int
+    sim_time: datetime
+    actions: int
+    error: Literal["timeout", "credentials_unavailable", "refusal", "truncated", "invalid_reply",
+                   "provider_error"] | None
+
+
 ServerMessage = Annotated[
-    Union[ClockMessage, BarMessage, NewsMessage, FillMessage, PeriodMessage, AdjustmentMessage],
+    Union[ClockMessage, BarMessage, NewsMessage, FillMessage, PeriodMessage, AdjustmentMessage, DecisionMessage],
     Field(discriminator="type"),
 ]
 server_message_adapter: TypeAdapter = TypeAdapter(ServerMessage)

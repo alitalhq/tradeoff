@@ -212,3 +212,21 @@ def apply_actions(db, session_id: int, start: datetime, end: datetime) -> list[d
     """Move the session clock to `end` and apply the corporate actions in (start, end]."""
     db.execute("UPDATE sim_session SET sim_time = %s WHERE id = %s AND sim_time < %s", (end, session_id, end))
     return db.execute("SELECT * FROM apply_corporate_actions(%s, %s, %s)", (session_id, start, end)).fetchall()
+
+
+def add_competition_asset(db, competition_id: int, asset_id: int, masked_symbol: str) -> None:
+    db.execute(
+        "INSERT INTO competition_asset (competition_id, asset_id, masked_symbol) VALUES (%s, %s, %s)",
+        (competition_id, asset_id, masked_symbol),
+    )
+
+
+def record_equity(db, competitor_id: int, at: datetime, equity) -> None:
+    """Move the competitor's session clock to `at` and store an equity snapshot there."""
+    db.execute(
+        "UPDATE sim_session s SET sim_time = %s FROM competitor c JOIN portfolio p ON p.id = c.portfolio_id "
+        "WHERE c.id = %s AND s.id = p.session_id AND s.sim_time < %s",
+        (at, competitor_id, at),
+    )
+    db.execute("INSERT INTO competitor_equity (competitor_id, sim_time, equity) VALUES (%s, %s, %s)",
+               (competitor_id, at, Decimal(str(equity))))

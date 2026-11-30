@@ -1,6 +1,7 @@
 /* Generated from contracts/ws-schema.json. Do not edit. */
 
-export type WsSchema = ClockMessage | BarMessage | NewsMessage | FillMessage | PeriodMessage | AdjustmentMessage;
+export type WsSchema =
+  ClockMessage | BarMessage | NewsMessage | FillMessage | PeriodMessage | AdjustmentMessage | DecisionMessage;
 export type SimTime = string;
 export type Status = "created" | "running" | "paused" | "awaiting_limits" | "finished";
 export type Type = "clock";
@@ -23,6 +24,7 @@ export type Summary = string;
 export type Url = string;
 export type Type2 = "news";
 export type OrderId = number;
+export type PortfolioId = number;
 export type Price = string | null;
 export type Reason = string | null;
 export type Status1 = "filled" | "rejected";
@@ -35,9 +37,15 @@ export type Type4 = "period";
 export type ActionType = "split" | "dividend";
 export type AssetId2 = number;
 export type CashDelta = string;
-export type PortfolioId = number;
+export type PortfolioId1 = number;
 export type QtyDelta = string;
 export type Type5 = "adjustment";
+export type Actions = number;
+export type CompetitorId = number;
+export type Error =
+  ("timeout" | "credentials_unavailable" | "refusal" | "truncated" | "invalid_reply" | "provider_error") | null;
+export type SimTime1 = string;
+export type Type6 = "decision";
 
 export interface ClockMessage {
   sim_time: SimTime;
@@ -74,6 +82,7 @@ export interface NewsItem {
 }
 export interface FillMessage {
   order_id: OrderId;
+  portfolio_id: PortfolioId;
   price: Price;
   reason: Reason;
   status: Status1;
@@ -90,7 +99,17 @@ export interface AdjustmentMessage {
   action_type: ActionType;
   asset_id: AssetId2;
   cash_delta: CashDelta;
-  portfolio_id: PortfolioId;
+  portfolio_id: PortfolioId1;
   qty_delta: QtyDelta;
   type: Type5;
+}
+/**
+ * An agent decided (or failed to). Carries no prompt or rationale; those stay with the owner.
+ */
+export interface DecisionMessage {
+  actions: Actions;
+  competitor_id: CompetitorId;
+  error: Error;
+  sim_time: SimTime1;
+  type: Type6;
 }

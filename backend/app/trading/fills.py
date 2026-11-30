@@ -7,7 +7,7 @@ from typing import Literal
 import psycopg
 
 PENDING_ORDERS_SQL = """
-SELECT o.id, o.asset_id, o.side, o.order_type, o.quantity, o.limit_price, o.placed_at_sim
+SELECT o.id, o.portfolio_id, o.asset_id, o.side, o.order_type, o.quantity, o.limit_price, o.placed_at_sim
 FROM trade_order o
 JOIN portfolio p ON p.id = o.portfolio_id
 WHERE p.session_id = %s AND o.status = 'pending'
@@ -39,6 +39,7 @@ LIMIT 1
 @dataclass(frozen=True)
 class FillResult:
     order_id: int
+    portfolio_id: int
     status: Literal["filled", "rejected"]
     price: Decimal | None
     reason: str | None
@@ -55,13 +56,13 @@ def fill_pending_orders(conn: psycopg.Connection, session_id: int) -> list[FillR
             continue
         reason = _try_fill(conn, order["id"], bar["price"], order["quantity"], bar["bar_start"])
         if reason is None:
-            results.append(FillResult(order["id"], "filled", bar["price"], None))
+            results.append(FillResult(order["id"], order["portfolio_id"], "filled", bar["price"], None))
         else:
             conn.execute(
                 "UPDATE trade_order SET status = 'rejected', reject_reason = %s WHERE id = %s",
                 (reason, order["id"]),
             )
-            results.append(FillResult(order["id"], "rejected", None, reason))
+            results.append(FillResult(order["id"], order["portfolio_id"], "rejected", None, reason))
     return results
 
 

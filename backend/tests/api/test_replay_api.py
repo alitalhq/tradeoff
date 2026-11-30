@@ -117,3 +117,10 @@ def test_limit_for_future_period_does_not_resume(client, auth, session_id, commi
     set_limit(client, auth, session_id, period_no=2)
     assert client.get(f"/api/sessions/{session_id}", headers=auth).json()["status"] == "awaiting_limits"
     assert ensured == []
+
+
+def test_step_rejected_on_competition_session(client, auth, user, session_id, committed):
+    from tests.factories import make_competition
+    make_competition(committed, user, session_id)
+    r = client.post(url(session_id, "step"), headers=auth)
+    assert r.status_code == 409 and r.json()["detail"]["reason"] == "competition_session"

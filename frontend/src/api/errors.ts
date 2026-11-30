@@ -32,6 +32,17 @@ const REASONS: Record<string, string> = {
   not_replay: "Only time machine sessions have playback controls.",
   invalid_state: "Pause the session before stepping.",
   asset_not_in_session: "This stock is not part of the session.",
+  competition_session: "Arena sessions run on their own clock, so single steps are off.",
+  credential_missing: "Add an API key for this model's provider first.",
+  credential_in_use: "An agent still uses this key. Change or delete that agent first.",
+  credentials_unavailable: "The server can't store API keys right now.",
+  name_taken: "You already have an agent with that name.",
+  one_agent_per_user: "You already have an agent in this competition.",
+  already_joined: "That agent is already in this competition.",
+  competition_started: "This competition has already started.",
+  no_competitors: "Add at least one competitor before starting.",
+  agent_locked_in_competition: "This agent is in a competition, so its model can't change.",
+  agent_in_competition: "This agent has competed, so it can't be deleted.",
 };
 
 const STATUS_FALLBACK: Record<number, string> = {
