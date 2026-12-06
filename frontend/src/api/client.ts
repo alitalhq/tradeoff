@@ -1,28 +1,16 @@
-import createClient, { type Middleware } from "openapi-fetch";
+import createClient from "openapi-fetch";
 import type { components, paths } from "./schema";
 
 export type Schemas = components["schemas"];
 export type Bar = Schemas["Bar"];
 export type NewsItem = Schemas["NewsItem"];
 
-export const DEV_USER_KEY = "tradeoff.devUserId";
+/** Fired when the server says the session cookie is missing or expired. */
+export const authEvents = new EventTarget();
 
-export function devUserId(): string | null {
-  try {
-    return localStorage.getItem(DEV_USER_KEY);
-  } catch {
-    return null;
-  }
+export function signalUnauthorized() {
+  authEvents.dispatchEvent(new Event("unauthorized"));
 }
 
-// Temporary until the auth plan lands: the backend trusts X-User-Id only in dev/test.
-const devAuth: Middleware = {
-  onRequest({ request }) {
-    const userId = import.meta.env.DEV ? devUserId() : null;
-    if (userId) request.headers.set("X-User-Id", userId);
-    return request;
-  },
-};
-
+// The session cookie rides along automatically: same origin, httpOnly, never touched by scripts.
 export const api = createClient<paths>({ baseUrl: "/" });
-api.use(devAuth);
