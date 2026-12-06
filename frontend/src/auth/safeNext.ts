@@ -9,6 +9,8 @@ export function safeNext(next: string | null, fallback = "/replay"): string {
     return fallback;
   }
   if (url.origin !== window.location.origin) return fallback;
-  if (url.pathname.startsWith("/login") || url.pathname.startsWith("/register")) return fallback;
-  return url.pathname + url.search + url.hash;
+  // Dot segments are resolved here, so "/.//evil.example" comes out as "//evil.example": check the result too.
+  const path = url.pathname;
+  if (path.startsWith("//") || path.startsWith("/login") || path.startsWith("/register")) return fallback;
+  return path + url.search + url.hash;
 }

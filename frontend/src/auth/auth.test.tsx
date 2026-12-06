@@ -41,6 +41,8 @@ describe("safeNext", () => {
     ["/\n/evil.example", "/replay"],
     ["/%09/evil.example", "/%09/evil.example"],
     ["/arena#top", "/arena#top"],
+    ["/.//evil.example", "/replay"],
+    ["/a/..//evil.example", "/replay"],
   ])("%s -> %s", (next, expected) => expect(safeNext(next)).toBe(expected));
 });
 
