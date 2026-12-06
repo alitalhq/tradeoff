@@ -64,11 +64,11 @@ describe("useSessionSocket", () => {
 test("a policy close stops reconnecting and reports the session as gone", async () => {
   const { authEvents } = await import("./client");
   const expired = vi.fn();
-  authEvents.addEventListener("unauthorized", expired);
+  authEvents.addEventListener("socket-refused", expired);
   renderHook(() => useSessionSocket(7, () => {}));
   act(() => (FakeSocket.instances[0].onclose as (e: { code: number }) => void)?.({ code: 1008 }));
   act(() => vi.advanceTimersByTime(60_000));
   expect(FakeSocket.instances).toHaveLength(1);
   expect(expired).toHaveBeenCalledOnce();
-  authEvents.removeEventListener("unauthorized", expired);
+  authEvents.removeEventListener("socket-refused", expired);
 });

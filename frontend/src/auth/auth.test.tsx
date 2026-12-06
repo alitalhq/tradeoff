@@ -6,6 +6,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { meKey } from "../api/auth";
 import { api } from "../api/client";
 import { routes } from "../routes";
+import { ActiveSessionProvider } from "../session/ActiveSession";
 import { safeNext } from "./safeNext";
 
 const ADA = { id: 1, email: "ada@example.com", display_name: "Ada" };
@@ -18,7 +19,9 @@ function renderAt(path: string, me: typeof ADA | null) {
   client.setQueryData(meKey, me);
   render(
     <QueryClientProvider client={client}>
-      <RouterProvider router={router} />
+      <ActiveSessionProvider>
+        <RouterProvider router={router} />
+      </ActiveSessionProvider>
     </QueryClientProvider>,
   );
   return { router, client };
@@ -56,6 +59,17 @@ describe("auth screens", () => {
       body: { email: "ada@example.com", password: "correct horse" },
     });
     await waitFor(() => expect(router.state.location.pathname).toBe("/portfolio"));
+  });
+
+  test("logging in forgets a replay session left by a previous account", async () => {
+    localStorage.setItem("tradeoff.activeSessionId", "42");
+    vi.spyOn(api, "GET").mockResolvedValue(reply(200, []));
+    vi.spyOn(api, "POST").mockResolvedValue(reply(200, ADA));
+    renderAt("/login", null);
+    await userEvent.type(screen.getByLabelText("Email"), "ada@example.com");
+    await userEvent.type(screen.getByLabelText("Password"), "correct horse");
+    await userEvent.click(screen.getByRole("button", { name: "Log in" }));
+    await waitFor(() => expect(localStorage.getItem("tradeoff.activeSessionId")).toBeNull());
   });
 
   test("wrong credentials are announced and focused", async () => {

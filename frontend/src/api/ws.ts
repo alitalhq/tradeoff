@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { signalUnauthorized } from "./client";
+import { signalSocketRefused } from "./client";
 import type { WsSchema } from "./ws-types";
 
 export type ServerMessage = WsSchema;
@@ -41,9 +41,9 @@ export function useSessionSocket(
       socket.onclose = (event?: CloseEvent) => {
         if (disposed) return;
         setStatus("closed");
-        // 1008: no valid session or no access. Retrying cannot fix that, so stop and re-check login.
+        // 1008: no valid session or no access to this session. Retrying cannot fix either one.
         if (event?.code === POLICY_VIOLATION) {
-          signalUnauthorized();
+          signalSocketRefused();
           return;
         }
         const delay = Math.min(BASE_DELAY_MS * 2 ** attempt, MAX_DELAY_MS);

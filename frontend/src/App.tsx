@@ -1,7 +1,6 @@
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useEffect } from "react";
-import { meKey } from "./api/auth";
-import { authEvents, signalUnauthorized } from "./api/client";
+import { signalUnauthorized } from "./api/client";
+import { AuthEvents } from "./auth/AuthEvents";
 import { RouterProvider, createBrowserRouter } from "react-router";
 import { ApiError } from "./api/errors";
 import { ToastProvider } from "./components/ui/Toast";
@@ -26,21 +25,10 @@ const queryClient = new QueryClient({
 const router = createBrowserRouter(routes);
 
 export function App() {
-  // An expired session anywhere sends the user back to login (RequireAuth reacts to me = null).
-  useEffect(() => {
-    const expire = () => {
-      if (queryClient.getQueryData(meKey)) {
-        queryClient.clear();
-        queryClient.setQueryData(meKey, null);
-      }
-    };
-    authEvents.addEventListener("unauthorized", expire);
-    return () => authEvents.removeEventListener("unauthorized", expire);
-  }, []);
-
   return (
     <QueryClientProvider client={queryClient}>
       <ActiveSessionProvider>
+        <AuthEvents />
         <ToastProvider>
           <RouterProvider router={router} />
         </ToastProvider>

@@ -12,5 +12,10 @@ export function signalUnauthorized() {
   authEvents.dispatchEvent(new Event("unauthorized"));
 }
 
+/** A socket was refused (1008). That may be a lost session or just no access, so re-check. */
+export function signalSocketRefused() {
+  authEvents.dispatchEvent(new Event("socket-refused"));
+}
+
 // The session cookie rides along automatically: same origin, httpOnly, never touched by scripts.
 export const api = createClient<paths>({ baseUrl: "/" });
