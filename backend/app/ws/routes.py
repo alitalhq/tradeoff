@@ -37,9 +37,9 @@ def visible(payload: str, portfolios: set[int]) -> bool:
 
 
 @router.websocket("/ws/sessions/{session_id}")
-async def session_socket(websocket: WebSocket, session_id: int, user_id: str | None = None):
+async def session_socket(websocket: WebSocket, session_id: int):
     with connect() as conn:
-        user = ws_user(conn, user_id)
+        user = ws_user(conn, websocket.cookies)
         params = {"sid": session_id, "uid": user}
         allowed = user is not None and conn.execute(ACCESS_SQL, params).fetchone() is not None
         portfolios = {r["id"] for r in conn.execute(OWN_PORTFOLIOS_SQL, params).fetchall()} if allowed else set()

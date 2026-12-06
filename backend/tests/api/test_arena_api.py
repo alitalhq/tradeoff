@@ -18,7 +18,11 @@ def model_id(client, auth):
 
 
 def headers(user_id):
-    return {"X-User-Id": str(user_id)}
+    from app.db import connect
+    from tests.factories import login_headers
+
+    with connect() as conn:
+        return login_headers(conn, user_id)
 
 
 def with_key(client, h):
@@ -206,11 +210,11 @@ def test_ws_member_allowed_stranger_rejected(client, competition, model_id, comm
     with_key(client, joiner)
     agent = create_agent(client, joiner, model_id).json()
     client.post(f"/api/competitions/{competition['id']}/join", json={"agent_id": agent["id"]}, headers=joiner)
-    with client.websocket_connect(f"/ws/sessions/{competition['session_id']}?user_id={joiner_id}"):
+    with client.websocket_connect(f"/ws/sessions/{competition['session_id']}", headers=joiner):
         pass
     stranger = make_user(committed)
     with pytest.raises(WebSocketDisconnect) as closed:
-        with client.websocket_connect(f"/ws/sessions/{competition['session_id']}?user_id={stranger}") as ws:
+        with client.websocket_connect(f"/ws/sessions/{competition['session_id']}", headers=headers(stranger)) as ws:
             ws.receive_text()
     assert closed.value.code == 1008
 

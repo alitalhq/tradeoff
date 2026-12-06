@@ -115,3 +115,31 @@ class AssetOut(BaseModel):
     symbol: str
     name: str
     sector: str
+
+
+EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+
+
+class RegisterIn(BaseModel):
+    email: str = Field(min_length=3, max_length=254, pattern=EMAIL_PATTERN)
+    password: str = Field(min_length=8, max_length=128)
+    display_name: str = Field(min_length=1, max_length=60)
+
+    @model_validator(mode="after")
+    def normalise(self) -> "RegisterIn":
+        self.email = self.email.strip().lower()
+        self.display_name = self.display_name.strip()
+        if not self.display_name:
+            raise ValueError("display_name must not be blank")
+        return self
+
+
+class LoginIn(BaseModel):
+    email: str = Field(max_length=254)
+    password: str = Field(max_length=128)
+
+
+class UserOut(BaseModel):
+    id: int
+    email: str
+    display_name: str
