@@ -1,5 +1,5 @@
 from tests.api.conftest import replay_payload
-from tests.factories import make_user
+from tests.factories import login_headers, make_user
 
 
 def test_create_replay_session_creates_periods(client, auth, committed):
@@ -20,7 +20,7 @@ def test_get_session(client, auth, session_id):
 
 def test_other_users_session_is_404(client, session_id, committed):
     stranger = make_user(committed)
-    r = client.get(f"/api/sessions/{session_id}", headers={"X-User-Id": str(stranger)})
+    r = client.get(f"/api/sessions/{session_id}", headers=login_headers(committed, stranger))
     assert r.status_code == 404
 
 
@@ -36,17 +36,6 @@ def test_replay_requires_end_after_start(client, auth):
 
 def test_missing_user_header_is_401(client):
     assert client.post("/api/sessions", json=replay_payload()).status_code == 401
-
-
-def test_prod_without_auth_returns_501(client, auth, monkeypatch):
-    from app.config import get_settings
-    monkeypatch.setenv("APP_ENV", "prod")
-    get_settings.cache_clear()
-    try:
-        assert client.post("/api/sessions", json=replay_payload(), headers=auth).status_code == 501
-    finally:
-        monkeypatch.undo()
-        get_settings.cache_clear()
 
 
 def test_too_many_periods_rejected(client, auth):

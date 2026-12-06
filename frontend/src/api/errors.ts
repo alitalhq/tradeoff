@@ -19,6 +19,10 @@ export class ApiError extends Error {
 }
 
 const REASONS: Record<string, string> = {
+  invalid_credentials: "Email or password is incorrect.",
+  email_taken: "An account with this email already exists.",
+  not_authenticated: "Your session has ended. Log in again.",
+  bad_origin: "This request came from another site, so it was blocked.",
   period_limit_exceeded: "This order goes over the limit you set for the current period.",
   insufficient_position: "You don't hold enough shares to sell that many.",
   insufficient_cash: "Not enough cash to cover this order.",
@@ -46,10 +50,9 @@ const REASONS: Record<string, string> = {
 };
 
 const STATUS_FALLBACK: Record<number, string> = {
-  401: "Pick a user to continue.",
+  401: "Your session has ended. Log in again.",
   404: "Not found.",
   422: "Some fields are not valid. Check them and try again.",
-  501: "Sign-in is not available on this server yet.",
 };
 
 /** Plain-language message for an error, suitable for a toast or an inline notice. */

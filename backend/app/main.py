@@ -3,7 +3,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import agents, competitions, credentials, market, orders, replay, sessions
+from app.api import agents, auth, competitions, credentials, market, orders, replay, sessions
+from app.auth.csrf import OriginCheckMiddleware
 from app.config import get_settings
 from app.db import connect
 from app.replay.runner import runner
@@ -21,6 +22,8 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="TradeOff", version="0.1.0", lifespan=lifespan)
+app.add_middleware(OriginCheckMiddleware)
+app.include_router(auth.router, prefix="/api")
 app.include_router(sessions.router, prefix="/api")
 app.include_router(orders.router, prefix="/api")
 app.include_router(market.router, prefix="/api")

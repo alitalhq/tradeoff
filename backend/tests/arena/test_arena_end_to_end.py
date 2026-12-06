@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from app.arena import llm
 from app.config import get_settings
-from tests.factories import make_asset, make_bar, make_user
+from tests.factories import login_headers, make_asset, make_bar, make_user
 
 BUY = '{"actions": [{"symbol": "TKR_01", "side": "buy", "percent": 50}], "rationale": "go", "lesson": null}'
 
@@ -40,7 +40,7 @@ def test_competition_runs_to_the_end(committed, live_runner):
     for day in range(3):
         make_bar(committed, asset, start + timedelta(days=day, hours=14, minutes=30), 100 + day,
                  length=timedelta(hours=6, minutes=30))
-    h_creator, h_player = {"X-User-Id": str(creator)}, {"X-User-Id": str(player)}
+    h_creator, h_player = login_headers(committed, creator), login_headers(committed, player)
 
     with TestClient(app) as client:
         comp = client.post("/api/competitions", headers=h_creator, json={

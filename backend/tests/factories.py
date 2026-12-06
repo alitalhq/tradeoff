@@ -230,3 +230,11 @@ def record_equity(db, competitor_id: int, at: datetime, equity) -> None:
     )
     db.execute("INSERT INTO competitor_equity (competitor_id, sim_time, equity) VALUES (%s, %s, %s)",
                (competitor_id, at, Decimal(str(equity))))
+
+
+def login_headers(db, user_id: int) -> dict[str, str]:
+    """A real session for user_id, as the Cookie header a logged-in browser would send."""
+    from app.auth.sessions import COOKIE_NAME, create_session
+
+    token = create_session(db, user_id)
+    return {"Cookie": f"{COOKIE_NAME}={token}"}

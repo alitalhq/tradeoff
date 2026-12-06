@@ -1,12 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { BriefcaseBusiness, History, Radio, Swords } from "lucide-react";
-import { NavLink, Outlet } from "react-router";
+import { BriefcaseBusiness, History, LogOut, Radio, Swords } from "lucide-react";
+import { NavLink, Outlet, useNavigate } from "react-router";
+import { useLogout, useMe } from "../api/auth";
 import type { Schemas } from "../api/client";
 import { queryKeys, useSession } from "../api/hooks";
 import { useSessionSocket } from "../api/ws";
 import { SessionClock, type SessionStatus } from "../components/SessionClock";
 import { useActiveSession } from "../session/ActiveSession";
-import { DevUserSwitcher } from "./DevUserSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV = [
@@ -38,6 +38,38 @@ function LiveSessionClock({ sessionId }: { sessionId: number }) {
   );
 }
 
+function UserMenu() {
+  const me = useMe();
+  const logout = useLogout();
+  const navigate = useNavigate();
+  const { setSessionId } = useActiveSession();
+  if (!me.data) return null;
+  return (
+    <div className="flex items-center gap-1">
+      <span className="hidden max-w-40 truncate text-sm text-muted sm:inline" title={me.data.email}>
+        {me.data.display_name}
+      </span>
+      <button
+        type="button"
+        aria-label="Log out"
+        title="Log out"
+        disabled={logout.isPending}
+        onClick={() =>
+          logout.mutate(undefined, {
+            onSettled: () => {
+              setSessionId(null);
+              navigate("/login", { replace: true });
+            },
+          })
+        }
+        className="flex size-10 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-rule/60 hover:text-ink disabled:opacity-50"
+      >
+        <LogOut aria-hidden className="size-4" />
+      </button>
+    </div>
+  );
+}
+
 export function AppLayout() {
   const { sessionId } = useActiveSession();
 
@@ -52,11 +84,7 @@ export function AppLayout() {
           {sessionId !== null ? <LiveSessionClock sessionId={sessionId} /> : <SessionClock />}
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          {import.meta.env.DEV && (
-            <div className="hidden sm:block">
-              <DevUserSwitcher />
-            </div>
-          )}
+          <UserMenu />
           <ThemeToggle />
         </div>
       </header>

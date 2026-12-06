@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.config import get_settings
-from tests.factories import make_asset, make_bar, make_order, make_portfolio, make_session, make_user
+from tests.factories import login_headers, make_asset, make_bar, make_order, make_portfolio, make_session, make_user
 
 START = datetime(2019, 1, 7, tzinfo=timezone.utc)
 
@@ -34,7 +34,7 @@ def test_play_runs_session_to_the_end(committed, live_runner):
         make_bar(committed, asset, START + timedelta(days=day, hours=14, minutes=30), 100,
                  length=timedelta(hours=6, minutes=30))
     order = make_order(committed, portfolio, asset, "buy", 1, START)
-    headers = {"X-User-Id": str(user)}
+    headers = login_headers(committed, user)
 
     with TestClient(app) as client:
         assert client.post(f"/api/sessions/{session}/play", headers=headers).status_code == 200

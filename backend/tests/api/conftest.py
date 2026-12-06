@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from tests.factories import make_asset, make_bar, make_user
+from tests.factories import login_headers, make_asset, make_bar, make_user
 
 T0 = datetime(2019, 1, 2, 21, 0, tzinfo=timezone.utc)
 
@@ -13,8 +13,8 @@ def user(committed):
 
 
 @pytest.fixture
-def auth(user):
-    return {"X-User-Id": str(user)}
+def auth(committed, user):
+    return login_headers(committed, user)
 
 
 @pytest.fixture

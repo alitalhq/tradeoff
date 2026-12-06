@@ -2,7 +2,7 @@ import pytest
 
 from app.replay.runner import runner
 from tests.api.conftest import replay_payload
-from tests.factories import make_asset, make_user
+from tests.factories import login_headers, make_asset, make_user
 
 
 @pytest.fixture
@@ -85,7 +85,7 @@ def test_create_speed_bounds(client, auth):
 
 
 def test_other_users_session_is_404(client, session_id, committed):
-    stranger = {"X-User-Id": str(make_user(committed))}
+    stranger = login_headers(committed, make_user(committed))
     for action in ("play", "pause", "step"):
         assert client.post(url(session_id, action), headers=stranger).status_code == 404
     assert client.put(url(session_id, "speed"), json={"speed": "2"}, headers=stranger).status_code == 404

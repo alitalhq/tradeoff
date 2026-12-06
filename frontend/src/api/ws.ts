@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { devUserId } from "./client";
+import { signalSocketRefused } from "./client";
 import type { WsSchema } from "./ws-types";
 
 export type ServerMessage = WsSchema;
@@ -7,13 +7,12 @@ export type SocketStatus = "connecting" | "open" | "closed";
 
 const BASE_DELAY_MS = 1_000;
 const MAX_DELAY_MS = 30_000;
+const POLICY_VIOLATION = 1008;
 
 function socketUrl(sessionId: number): string {
   const { protocol, host } = window.location;
   const scheme = protocol === "https:" ? "wss" : "ws";
-  const userId = import.meta.env.DEV ? devUserId() : null;
-  const query = userId ? `?user_id=${encodeURIComponent(userId)}` : "";
-  return `${scheme}://${host}/ws/sessions/${sessionId}${query}`;
+  return `${scheme}://${host}/ws/sessions/${sessionId}`;
 }
 
 /** Subscribe to a session's live messages; reconnects with 1s, 2s, 4s… backoff capped at 30s. */
@@ -39,9 +38,14 @@ export function useSessionSocket(
         setStatus("open");
       };
       socket.onmessage = (event) => handler.current(JSON.parse(event.data) as ServerMessage);
-      socket.onclose = () => {
+      socket.onclose = (event?: CloseEvent) => {
         if (disposed) return;
         setStatus("closed");
+        // 1008: no valid session or no access to this session. Retrying cannot fix either one.
+        if (event?.code === POLICY_VIOLATION) {
+          signalSocketRefused();
+          return;
+        }
         const delay = Math.min(BASE_DELAY_MS * 2 ** attempt, MAX_DELAY_MS);
         attempt += 1;
         timer = setTimeout(connect, delay);
