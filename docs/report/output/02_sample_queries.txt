@@ -1,0 +1,114 @@
+--- 1a: tablodaki bütün RPRA çubukları ve oturumun görebildikleri
+ tablodaki_cubuk | gorunen_cubuk 
+-----------------+---------------
+               5 |             2
+(1 row)
+
+--- 1b: bars_as_of: yalnızca kapanışı saatten önce olan çubuklar
+       bar_start        |        bar_end         |   open   |  close   
+------------------------+------------------------+----------+----------
+ 2025-03-04 14:30:00+00 | 2025-03-04 21:00:00+00 | 102.0000 | 105.0000
+ 2025-03-03 14:30:00+00 | 2025-03-03 21:00:00+00 | 100.0000 | 102.0000
+(2 rows)
+
+--- 1c: news_as_of: saatten sonra yayımlanan haberler görünmez
+      published_at      |            headline             
+------------------------+---------------------------------
+ 2025-03-04 12:00:00+00 | Rapor Alfa yeni ürününü duyurdu
+(1 row)
+
+--- 1d: latest_price_as_of
+ rpra_son_fiyat | rprb_son_fiyat 
+----------------+----------------
+       105.0000 |        50.0000
+(1 row)
+
+--- 2a: emirler, gerçekleşmeler ve hisse adları (INNER/LEFT JOIN)
+ emir | symbol | side | quantity | status |     filled_at_sim      |  price   |  tutar  
+------+--------+------+----------+--------+------------------------+----------+---------
+    1 | RPRA   | buy  |  10.0000 | filled | 2025-03-05 14:30:00+00 | 106.0000 | 1060.00
+    2 | RPRB   | buy  |  20.0000 | filled | 2025-03-06 14:30:00+00 |  49.0000 |  980.00
+    3 | RPRA   | sell |   4.0000 | filled | 2025-03-07 14:30:00+00 | 104.0000 |  416.00
+(3 rows)
+
+--- 2b: hisse başına alınan ve satılan miktar (GROUP BY, FILTER)
+ symbol | emir_sayisi | alinan  | satilan | alis_tutari 
+--------+-------------+---------+---------+-------------
+ RPRA   |           2 | 10.0000 |  4.0000 |     1060.00
+ RPRB   |           1 | 20.0000 |       0 |      980.00
+(2 rows)
+
+--- 2c: birden fazla hisseyle ilişkili haberler (GROUP BY ... HAVING)
+       headline        |  hisseler  
+-----------------------+------------
+ Sektörde hareketlilik | RPRA, RPRB
+(1 row)
+
+--- 3a: position görünümü ve oturum saatindeki piyasa değeri
+ symbol | net_qty | avg_cost | son_fiyat | piyasa_degeri 
+--------+---------+----------+-----------+---------------
+ RPRA   |  6.0000 | 106.0000 |  110.0000 |        660.00
+ RPRB   | 20.0000 |  49.0000 |   52.0000 |       1040.00
+(2 rows)
+
+--- 3b: nakit (trg_fill_apply her gerçekleşmede günceller)
+  cash   
+---------
+ 8376.00
+(1 row)
+
+--- 3c: portfolio_equity_curve
+           at           |  equity  
+------------------------+----------
+ 2025-03-03 05:00:00+00 | 10000.00
+ 2025-03-03 21:00:00+00 | 10000.00
+ 2025-03-04 21:00:00+00 | 10000.00
+ 2025-03-05 21:00:00+00 | 10020.00
+ 2025-03-06 21:00:00+00 | 10000.00
+ 2025-03-07 21:00:00+00 | 10076.00
+(6 rows)
+
+--- 3d: portfolio_scorecard
+ initial_cash |  cash   | market_value |  equity  | return_pct | max_drawdown_pct | orders_filled 
+--------------+---------+--------------+----------+------------+------------------+---------------
+     10000.00 | 8376.00 |      1700.00 | 10076.00 |       0.76 |             0.20 |             3
+(1 row)
+
+--- 3e: competition_standing görünümü (son değer, getiri, en büyük düşüş)
+ yarismaci |  equity  | return_pct | max_drawdown_pct | trade_count | contaminated 
+-----------+----------+------------+------------------+-------------+--------------
+ Momentum  | 10080.00 |       0.80 |             0.69 |           0 | t
+ insan     |  9950.00 |      -0.50 |             1.00 |           0 | t
+(2 rows)
+
+--- 3f: modelin bilgi kesim tarihi oturum başlangıcından sonra: yarışma "contaminated"
+ yarisma | contaminated |    model_code    | knowledge_cutoff | oturum_baslangici 
+---------+--------------+------------------+------------------+-------------------
+       1 | t            | claude-haiku-5-5 | 2026-06-01       | 2025-03-03
+(1 row)
+
+--- 4: tetikleyiciler ve kısıtlar
+                           kural                           |                                             sonuc                                              
+-----------------------------------------------------------+------------------------------------------------------------------------------------------------
+ Oturum saati geri alınamaz                                | P0001 · clock_moved_backwards
+ Emir yalnızca oturum saatinde verilebilir                 | P0001 · order_time_mismatch
+ Gerçekleşme gelecekte olamaz                              | P0001 · fill_time_invalid
+ Dönemlik alış limiti (5000) aşılamaz                      | P0001 · period_limit_exceeded
+ Eldekinden fazla satılamaz                                | P0001 · insufficient_position
+ Gerçekleşme kaydı değiştirilemez                          | P0001 · fill_is_immutable
+ Gerçekleşme kaydı silinemez                               | P0001 · fill_is_immutable
+ Verilmiş emrin miktarı değişmez                           | P0001 · order_immutable
+ Gerçekleşmiş emir iptal edilemez                          | P0001 · invalid_order_transition
+ Fiyat çubuğunda en yüksek < kapanış olamaz (CHECK)        | 23514 · new row for relation "price_bar_2025" violates check constraint "price_bar_check2"
+ Nakit eksiye düşemez (CHECK cash >= 0)                    | 23514 · new row for relation "portfolio" violates check constraint "portfolio_cash_check"
+ Ajan kararı saatten sonraki veriyi görmüş olamaz (CHECK)  | 23514 · new row for relation "agent_decision" violates check constraint "agent_decision_check"
+ Ajan kararı oturum saatinde kaydedilir                    | P0001 · decision_time_mismatch
+ Değer anlık görüntüsü oturum saatinde alınır              | P0001 · equity_time_mismatch
+ Bir kullanıcı yarışmaya tek ajanla katılır                | P0001 · one_agent_per_user
+ Yarışmadaki ajanın modeli değiştirilemez                  | P0001 · agent_locked_in_competition
+ Ajan, model sağlayıcısına ait anahtarı kullanır           | P0001 · credential_provider_mismatch
+ Ajan başkasının anahtarını kullanamaz                     | P0001 · credential_not_owned
+ Yarışma yalnızca oturumundaki hisseyi maskeleyebilir      | P0001 · competition_asset_not_in_session
+ Aynı haber kaynağı ve kimliği iki kez yüklenemez (UNIQUE) | 23505 · duplicate key value violates unique constraint "news_source_external_id_key"
+(20 rows)
+

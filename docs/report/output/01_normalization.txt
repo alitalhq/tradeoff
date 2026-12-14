@@ -1,0 +1,59 @@
+NOTICE:  schema "normalization_demo" does not exist, skipping
+                  anomali                   | news_id | asset_ids 
+--------------------------------------------+---------+-----------
+ haber_ham: var olmayan varlığa bağlı haber |       3 | 1, 99
+(1 row)
+
+                           anomali                           | news_id | once | sonra 
+-------------------------------------------------------------+---------+------+-------
+ haber_ham: BETA bağlantısını silmek metin düzenlemesi ister |       1 | 1, 2 | 1
+(1 row)
+
+NOTICE:  news_asset (2, 99) reddedildi: insert or update on table "news_asset" violates foreign key constraint "news_asset_asset_id_fkey"
+NOTICE:  fiyat_ham: fiyatı olmayan GAMA eklenemedi: null value in column "timeframe" of relation "fiyat_ham" violates not-null constraint
+                  anomali                  | asset_id |                adlar                 
+-------------------------------------------+----------+--------------------------------------
+ fiyat_ham: aynı varlığın birden fazla adı |        1 | Alfa Teknoloji | Alfa Teknoloji A.Ş.
+(1 row)
+
+                     anomali                      | beta_kalan_satir 
+--------------------------------------------------+------------------
+ fiyat_ham: son fiyat silinince BETA adı kayboldu |                0
+(1 row)
+
+                      anomali                       | exchange_id |        saat_dilimleri         
+----------------------------------------------------+-------------+-------------------------------
+ varlik_ham: aynı borsanın birden fazla saat dilimi |           1 | America/New_York | US/Eastern
+(1 row)
+
+NOTICE:  varlik_ham: varlığı olmayan sektör eklenemedi: null value in column "asset_id" of relation "varlik_ham" violates not-null constraint
+               anomali                | provider_id |      adlar       
+--------------------------------------+-------------+------------------
+ model_ham: aynı sağlayıcının iki adı |           2 | Open AI | OpenAI
+(1 row)
+
+               anomali                | agent_id | sahipler 
+--------------------------------------+----------+----------
+ ajan_katilim: aynı ajanın iki sahibi |        1 | 1 | 2
+(1 row)
+
+              uyari              | competition_id | owner_user_id | agent_id 
+---------------------------------+----------------+---------------+----------
+ kayıplı ayrıştırma: sahte satır |              1 |             1 |        3
+ kayıplı ayrıştırma: sahte satır |              2 |             1 |        3
+ kayıplı ayrıştırma: sahte satır |              3 |             1 |        1
+(3 rows)
+
+    tablo    | fark | ham_satir 
+-------------+------+-----------
+ HaberHam    |    0 |         2
+ FiyatHam    |    0 |         3
+ VarlikHam   |    0 |         2
+ ModelHam    |    0 |         3
+ AjanKatilim |    0 |         4
+(5 rows)
+
+ durum | sector_id 
+-------+-----------
+(0 rows)
+
