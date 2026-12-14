@@ -198,6 +198,58 @@
         "title": "Bar",
         "type": "object"
       },
+      "CommentOut": {
+        "properties": {
+          "as_of_sim": {
+            "format": "date-time",
+            "title": "As Of Sim",
+            "type": "string"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "model_code": {
+            "title": "Model Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body",
+          "model_code",
+          "as_of_sim",
+          "created_at"
+        ],
+        "title": "CommentOut",
+        "type": "object"
+      },
+      "CommentaryIn": {
+        "properties": {
+          "language": {
+            "default": "en",
+            "enum": [
+              "en",
+              "tr"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "model_id": {
+            "title": "Model Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model_id"
+        ],
+        "title": "CommentaryIn",
+        "type": "object"
+      },
       "CompetitionAssetOut": {
         "properties": {
           "asset_id": {
@@ -586,6 +638,43 @@
           "completion_tokens"
         ],
         "title": "DecisionOut",
+        "type": "object"
+      },
+      "EquityPoint": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "equity": {
+            "title": "Equity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "equity"
+        ],
+        "title": "EquityPoint",
+        "type": "object"
+      },
+      "FindingOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "text"
+        ],
+        "title": "FindingOut",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -993,6 +1082,194 @@
         "title": "RegisterIn",
         "type": "object"
       },
+      "ReportOut": {
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "benchmark_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmark Pct"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CommentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scorecard": {
+            "$ref": "#/components/schemas/Scorecard"
+          },
+          "summary": {
+            "items": {
+              "$ref": "#/components/schemas/FindingOut"
+            },
+            "title": "Summary",
+            "type": "array"
+          },
+          "trades": {
+            "items": {
+              "$ref": "#/components/schemas/TradeReviewOut"
+            },
+            "title": "Trades",
+            "type": "array"
+          }
+        },
+        "required": [
+          "as_of",
+          "scorecard",
+          "benchmark_pct",
+          "summary",
+          "trades",
+          "comment"
+        ],
+        "title": "ReportOut",
+        "type": "object"
+      },
+      "Scorecard": {
+        "properties": {
+          "avg_loss": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Loss"
+          },
+          "avg_win": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Win"
+          },
+          "cash": {
+            "title": "Cash",
+            "type": "string"
+          },
+          "closed_trades": {
+            "title": "Closed Trades",
+            "type": "integer"
+          },
+          "dividends": {
+            "title": "Dividends",
+            "type": "string"
+          },
+          "equity": {
+            "title": "Equity",
+            "type": "string"
+          },
+          "fees": {
+            "title": "Fees",
+            "type": "string"
+          },
+          "initial_cash": {
+            "title": "Initial Cash",
+            "type": "string"
+          },
+          "losses": {
+            "title": "Losses",
+            "type": "integer"
+          },
+          "market_value": {
+            "title": "Market Value",
+            "type": "string"
+          },
+          "max_drawdown_pct": {
+            "title": "Max Drawdown Pct",
+            "type": "string"
+          },
+          "orders_filled": {
+            "title": "Orders Filled",
+            "type": "integer"
+          },
+          "orders_placed": {
+            "title": "Orders Placed",
+            "type": "integer"
+          },
+          "orders_rejected": {
+            "title": "Orders Rejected",
+            "type": "integer"
+          },
+          "profit_factor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profit Factor"
+          },
+          "realized_pnl": {
+            "title": "Realized Pnl",
+            "type": "string"
+          },
+          "return_pct": {
+            "title": "Return Pct",
+            "type": "string"
+          },
+          "win_rate_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Win Rate Pct"
+          },
+          "wins": {
+            "title": "Wins",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "initial_cash",
+          "cash",
+          "market_value",
+          "equity",
+          "return_pct",
+          "realized_pnl",
+          "dividends",
+          "closed_trades",
+          "wins",
+          "losses",
+          "win_rate_pct",
+          "avg_win",
+          "avg_loss",
+          "profit_factor",
+          "max_drawdown_pct",
+          "orders_placed",
+          "orders_filled",
+          "orders_rejected",
+          "fees"
+        ],
+        "title": "Scorecard",
+        "type": "object"
+      },
       "SessionCreate": {
         "properties": {
           "asset_ids": {
@@ -1294,6 +1571,101 @@
           "disabled_at_sim"
         ],
         "title": "StandingOut",
+        "type": "object"
+      },
+      "TradeReviewOut": {
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "integer"
+          },
+          "closed_at": {
+            "format": "date-time",
+            "title": "Closed At",
+            "type": "string"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "exit_price": {
+            "title": "Exit Price",
+            "type": "string"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/FindingOut"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "news": {
+            "items": {
+              "$ref": "#/components/schemas/NewsItem"
+            },
+            "title": "News",
+            "type": "array"
+          },
+          "opened_at": {
+            "format": "date-time",
+            "title": "Opened At",
+            "type": "string"
+          },
+          "pnl": {
+            "title": "Pnl",
+            "type": "string"
+          },
+          "post_move_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Move Pct"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "string"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "asset_id",
+          "symbol",
+          "name",
+          "opened_at",
+          "closed_at",
+          "quantity",
+          "exit_price",
+          "pnl",
+          "post_move_pct",
+          "findings",
+          "comment",
+          "news"
+        ],
+        "title": "TradeReviewOut",
         "type": "object"
       },
       "UserOut": {
@@ -2320,6 +2692,52 @@
         ]
       }
     },
+    "/api/sessions/{session_id}/equity": {
+      "get": {
+        "operationId": "get_equity_api_sessions__session_id__equity_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EquityPoint"
+                  },
+                  "title": "Response Get Equity Api Sessions  Session Id  Equity Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Equity",
+        "tags": [
+          "report"
+        ]
+      }
+    },
     "/api/sessions/{session_id}/news": {
       "get": {
         "description": "News published by the session clock, newest first.",
@@ -2677,6 +3095,151 @@
         "summary": "Get Portfolio",
         "tags": [
           "sessions"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/report": {
+      "get": {
+        "operationId": "get_report_api_sessions__session_id__report_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Report",
+        "tags": [
+          "report"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/report/commentary": {
+      "post": {
+        "operationId": "request_commentary_api_sessions__session_id__report_commentary_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentaryIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "description": "The model failed or replied badly"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Request Commentary",
+        "tags": [
+          "report"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/report/refresh": {
+      "post": {
+        "operationId": "refresh_report_api_sessions__session_id__report_refresh_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Refresh Report",
+        "tags": [
+          "report"
         ]
       }
     },
