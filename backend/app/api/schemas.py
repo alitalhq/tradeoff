@@ -128,6 +128,8 @@ class OrderOut(BaseModel):
     placed_at_sim: datetime
     status: str
     reject_reason: str | None
+    fill_price: Money | None = None
+    filled_at_sim: datetime | None = None
 
 
 class PeriodLimitIn(BaseModel):

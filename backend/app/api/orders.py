@@ -10,7 +10,11 @@ from app.trading.orders import place_order
 
 router = APIRouter(prefix="/sessions/{session_id}/orders", tags=["orders"])
 
-ORDER_COLUMNS = "id, asset_id, side, order_type, quantity, limit_price, placed_at_sim, status, reject_reason"
+ORDER_SQL = """
+SELECT o.id, o.asset_id, o.side, o.order_type, o.quantity, o.limit_price, o.placed_at_sim, o.status, o.reject_reason,
+       f.price AS fill_price, f.filled_at_sim
+FROM trade_order o LEFT JOIN fill f ON f.order_id = o.id
+"""
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=OrderOut,
@@ -29,13 +33,13 @@ def create_order(*, session_id: int, body: OrderCreate, user_id: int = Depends(g
                                body.order_type, body.limit_price)
     except OrderRejected as exc:
         raise HTTPException(status_code=409, detail={"reason": exc.reason}) from exc
-    return conn.execute(f"SELECT {ORDER_COLUMNS} FROM trade_order WHERE id = %s", (order_id,)).fetchone()
+    return conn.execute(ORDER_SQL + " WHERE o.id = %s", (order_id,)).fetchone()
 
 
 @router.get("", response_model=list[OrderOut])
 def list_orders(*, session_id: int, user_id: int = Depends(get_current_user), conn: Conn):
     session = load_session(conn, session_id, user_id)
     return conn.execute(
-        f"SELECT {ORDER_COLUMNS} FROM trade_order WHERE portfolio_id = %s ORDER BY id",
+        ORDER_SQL + " WHERE o.portfolio_id = %s ORDER BY o.id",
         (session["portfolio_id"],),
     ).fetchall()

@@ -980,6 +980,10 @@ export interface components {
         OrderOut: {
             /** Asset Id */
             asset_id: number;
+            /** Fill Price */
+            fill_price?: string | null;
+            /** Filled At Sim */
+            filled_at_sim?: string | null;
             /** Id */
             id: number;
             /** Limit Price */

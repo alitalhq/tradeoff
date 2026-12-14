@@ -29,6 +29,14 @@ export function useSaveCredential() {
   });
 }
 
+export function useDeleteCredential() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (provider: string) => unwrap(api.DELETE("/api/credentials/{provider}", { params: { path: { provider } } })),
+    onSuccess: () => client.invalidateQueries({ queryKey: arenaKeys.credentials }),
+  });
+}
+
 export function useAgents() {
   return useQuery({ queryKey: arenaKeys.agents, queryFn: () => unwrap(api.GET("/api/agents")) });
 }
@@ -37,6 +45,15 @@ export function useCreateAgent() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (body: Schemas["AgentIn"]) => unwrap(api.POST("/api/agents", { body })),
+    onSuccess: () => client.invalidateQueries({ queryKey: arenaKeys.agents }),
+  });
+}
+
+export function useDeleteAgent() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (agentId: number) =>
+      unwrap(api.DELETE("/api/agents/{agent_id}", { params: { path: { agent_id: agentId } } })),
     onSuccess: () => client.invalidateQueries({ queryKey: arenaKeys.agents }),
   });
 }

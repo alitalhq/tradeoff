@@ -36,3 +36,16 @@ def test_limit_order_requires_price(client, auth, session_id, asset):
 def test_money_serialized_as_string(client, auth, session_id):
     body = client.get(f"/api/sessions/{session_id}/portfolio", headers=auth).json()
     assert body == {"cash": "10000.00", "positions": []}
+
+
+def test_filled_order_carries_fill_price_and_time(client, auth, session_id, asset):
+    assert client.put(f"/api/sessions/{session_id}/periods/1/limit", json={}, headers=auth).status_code == 204
+    r = client.post(f"/api/sessions/{session_id}/orders",
+                    json={"asset_id": asset, "side": "buy", "quantity": "1"}, headers=auth)
+    assert r.json()["fill_price"] is None and r.json()["filled_at_sim"] is None
+    assert client.post(f"/api/sessions/{session_id}/step", headers=auth).status_code == 200
+    [order] = client.get(f"/api/sessions/{session_id}/orders", headers=auth).json()
+    assert order["status"] == "filled"
+    # The fixture's only bar opens at 100 at T0: that open is the fill, and the chart's buy marker.
+    assert order["filled_at_sim"] == "2019-01-02T21:00:00Z"
+    assert order["fill_price"] == "100.0000"
