@@ -47,6 +47,14 @@ const REASONS: Record<string, string> = {
   no_competitors: "Add at least one competitor before starting.",
   agent_locked_in_competition: "This agent is in a competition, so its model can't change.",
   agent_in_competition: "This agent has competed, so it can't be deleted.",
+  live_unavailable: "Live data isn't set up on this server (Alpaca keys are missing).",
+  not_live: "Only live sessions can be stopped.",
+  nothing_to_review: "Close a trade first: the AI comments on closed trades.",
+  clock_moved: "The session clock moved while the AI was writing. Ask again.",
+  llm_error: "The AI provider returned an error. Check your API key and try again.",
+  invalid_reply: "The AI replied in an unexpected format. Try again.",
+  model_not_found: "That model is no longer available.",
+  session_not_found: "That session no longer exists.",
 };
 
 const STATUS_FALLBACK: Record<number, string> = {

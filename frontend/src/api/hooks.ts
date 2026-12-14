@@ -13,6 +13,10 @@ export async function unwrap<T>(call: Promise<Result<T>>): Promise<T> {
 
 export const queryKeys = {
   assets: ["assets"] as const,
+  sessions: ["sessions"] as const,
+  liveStatus: ["live-status"] as const,
+  report: (id: number) => ["session", id, "report"] as const,
+  equity: (id: number) => ["session", id, "equity"] as const,
   session: (id: number) => ["session", id] as const,
   portfolio: (id: number) => ["session", id, "portfolio"] as const,
   orders: (id: number) => ["session", id, "orders"] as const,
@@ -22,6 +26,18 @@ export const queryKeys = {
 
 export function useAssets() {
   return useQuery({ queryKey: queryKeys.assets, queryFn: () => unwrap(api.GET("/api/assets")) });
+}
+
+export function useSessions() {
+  return useQuery({ queryKey: queryKeys.sessions, queryFn: () => unwrap(api.GET("/api/sessions")) });
+}
+
+export function useLiveStatus() {
+  return useQuery({
+    queryKey: queryKeys.liveStatus,
+    queryFn: () => unwrap(api.GET("/api/live/status")),
+    refetchInterval: 15_000,
+  });
 }
 
 export function useSession(sessionId: number | null) {
@@ -47,15 +63,16 @@ export function useOrders(sessionId: number) {
   });
 }
 
-export function useBars(sessionId: number, assetId: number, timeframe: "1m" | "1h" | "1d" = "1d") {
+export function useBars(sessionId: number, assetId: number | null, timeframe: "1m" | "1h" | "1d" = "1d") {
   return useQuery({
-    queryKey: queryKeys.bars(sessionId, assetId, timeframe),
+    queryKey: queryKeys.bars(sessionId, assetId ?? 0, timeframe),
     queryFn: () =>
       unwrap(
         api.GET("/api/sessions/{session_id}/bars", {
-          params: { path: { session_id: sessionId }, query: { asset_id: assetId, timeframe } },
+          params: { path: { session_id: sessionId }, query: { asset_id: assetId!, timeframe, limit: 500 } },
         }),
       ),
+    enabled: assetId !== null,
   });
 }
 
@@ -75,7 +92,49 @@ export function useCreateSession() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (body: Schemas["SessionCreate"]) => unwrap(api.POST("/api/sessions", { body })),
-    onSuccess: (session) => client.setQueryData(queryKeys.session(session.id), session),
+    onSuccess: (session) => {
+      client.setQueryData(queryKeys.session(session.id), session);
+      client.invalidateQueries({ queryKey: queryKeys.sessions });
+    },
+  });
+}
+
+export function useStopSession(sessionId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(api.POST("/api/sessions/{session_id}/stop", { params: { path: { session_id: sessionId } } })),
+    onSuccess: (session) => {
+      client.setQueryData(queryKeys.session(sessionId), session);
+      client.invalidateQueries({ queryKey: queryKeys.sessions });
+      client.invalidateQueries({ queryKey: queryKeys.orders(sessionId) });
+    },
+  });
+}
+
+/** The report card. Rule reviews are refreshed on every load, so this reads through a POST. */
+export function useReport(sessionId: number) {
+  return useQuery({
+    queryKey: queryKeys.report(sessionId),
+    queryFn: () =>
+      unwrap(api.POST("/api/sessions/{session_id}/report/refresh", { params: { path: { session_id: sessionId } } })),
+  });
+}
+
+export function useEquity(sessionId: number) {
+  return useQuery({
+    queryKey: queryKeys.equity(sessionId),
+    queryFn: () => unwrap(api.GET("/api/sessions/{session_id}/equity", { params: { path: { session_id: sessionId } } })),
+  });
+}
+
+export function useCommentary(sessionId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas["CommentaryIn"]) =>
+      unwrap(
+        api.POST("/api/sessions/{session_id}/report/commentary", { params: { path: { session_id: sessionId } }, body }),
+      ),
+    onSuccess: (report) => client.setQueryData(queryKeys.report(sessionId), report),
   });
 }
 
@@ -84,7 +143,11 @@ export function usePlaceOrder(sessionId: number) {
   return useMutation({
     mutationFn: (body: Schemas["OrderCreate"]) =>
       unwrap(api.POST("/api/sessions/{session_id}/orders", { params: { path: { session_id: sessionId } }, body })),
-    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.orders(sessionId) }),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: queryKeys.orders(sessionId) });
+      // A live order moves the clock to now.
+      client.invalidateQueries({ queryKey: queryKeys.session(sessionId), exact: true });
+    },
   });
 }
 

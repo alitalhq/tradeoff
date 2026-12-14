@@ -2,11 +2,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { BriefcaseBusiness, History, LogOut, Radio, Swords } from "lucide-react";
 import { NavLink, Outlet, useNavigate } from "react-router";
 import { useLogout, useMe } from "../api/auth";
-import type { Schemas } from "../api/client";
-import { queryKeys, useSession } from "../api/hooks";
+import { useSession } from "../api/hooks";
 import { useSessionSocket } from "../api/ws";
 import { SessionClock, type SessionStatus } from "../components/SessionClock";
 import { useActiveSession } from "../session/ActiveSession";
+import { applyMessage } from "../session/stream";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV = [
@@ -16,16 +16,11 @@ const NAV = [
   { to: "/portfolio", label: "Portfolio", icon: BriefcaseBusiness },
 ];
 
-/** Keeps the cached session in step with clock messages pushed over the socket. */
+/** The one socket for the active session: every pushed message is folded into the query cache. */
 function LiveSessionClock({ sessionId }: { sessionId: number }) {
   const client = useQueryClient();
   const session = useSession(sessionId);
-  useSessionSocket(sessionId, (message) => {
-    if (message.type !== "clock") return;
-    client.setQueryData<Schemas["SessionOut"]>(queryKeys.session(sessionId), (current) =>
-      current ? { ...current, sim_time: message.sim_time, status: message.status } : current,
-    );
-  });
+  useSessionSocket(sessionId, (message) => applyMessage(client, sessionId, message));
   const data = session.data;
   return (
     <SessionClock

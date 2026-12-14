@@ -882,6 +882,29 @@
             "title": "Asset Id",
             "type": "integer"
           },
+          "fill_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fill Price"
+          },
+          "filled_at_sim": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filled At Sim"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
