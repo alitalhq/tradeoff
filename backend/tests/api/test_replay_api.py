@@ -1,8 +1,10 @@
+from datetime import datetime, timezone
+
 import pytest
 
 from app.replay.runner import runner
 from tests.api.conftest import replay_payload
-from tests.factories import login_headers, make_asset, make_user
+from tests.factories import login_headers, make_asset, make_portfolio, make_session, make_user
 
 
 @pytest.fixture
@@ -62,9 +64,10 @@ def test_play_finished_session(client, auth, session_id, committed):
     assert r.status_code == 409 and r.json()["detail"]["reason"] == "session_finished"
 
 
-def test_live_session_has_no_controls(client, auth):
-    live = client.post("/api/sessions", json=replay_payload(mode="live", end_at=None, period_length_days=None),
-                       headers=auth).json()["id"]
+def test_live_session_has_no_controls(client, auth, user, committed):
+    # Live sessions start "now" on the server; insert one directly so the test needs no market feed.
+    live = make_session(committed, user, datetime(2019, 1, 2, tzinfo=timezone.utc), mode="live")
+    make_portfolio(committed, live, user)
     for action in ("play", "pause", "step"):
         r = client.post(url(live, action), headers=auth)
         assert r.status_code == 409 and r.json()["detail"]["reason"] == "not_replay"

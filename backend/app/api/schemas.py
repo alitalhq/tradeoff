@@ -11,13 +11,17 @@ Timeframe = Literal["1m", "1h", "1d"]
 MAX_REPLAY_DAYS = 366 * 12
 MAX_PERIODS = 1000
 MAX_SESSION_ASSETS = 200
+# Alpaca's free real-time feed streams at most 30 symbols per connection.
+MAX_LIVE_ASSETS = 30
 MIN_SPEED, MAX_SPEED = Decimal("0.1"), Decimal("20")
 
 
 class SessionCreate(BaseModel):
+    """A replay needs start_at and end_at. A live session starts now on the server, runs on minute
+    bars until it is stopped, and needs its assets listed."""
     mode: Literal["live", "replay"]
     bar_timeframe: Timeframe
-    start_at: AwareDatetime
+    start_at: AwareDatetime | None = None
     end_at: AwareDatetime | None = None
     initial_cash: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
     period_length_days: int | None = Field(default=None, gt=0)
@@ -27,7 +31,15 @@ class SessionCreate(BaseModel):
 
     @model_validator(mode="after")
     def check_range(self):
-        if self.mode == "replay" and (self.end_at is None or self.end_at <= self.start_at):
+        if self.mode == "live":
+            if self.start_at is not None or self.end_at is not None or self.period_length_days is not None:
+                raise ValueError("live sessions start now and have no end_at or trading periods")
+            if self.bar_timeframe != "1m":
+                raise ValueError("live sessions use 1m bars")
+            if not self.asset_ids or len(set(self.asset_ids)) > MAX_LIVE_ASSETS:
+                raise ValueError(f"live sessions need 1 to {MAX_LIVE_ASSETS} assets")
+            return self
+        if self.start_at is None or self.end_at is None or self.end_at <= self.start_at:
             raise ValueError("replay sessions need end_at after start_at")
         if self.end_at is not None:
             span_days = (self.end_at - self.start_at).total_seconds() / 86400
@@ -58,6 +70,20 @@ class SessionOut(BaseModel):
     portfolio_id: int
     periods: list[PeriodOut]
     asset_ids: list[int]
+
+
+class SessionSummary(BaseModel):
+    id: int
+    mode: Literal["live", "replay"]
+    bar_timeframe: Timeframe
+    start_at: datetime
+    end_at: datetime | None
+    sim_time: datetime
+    status: str
+    initial_cash: Money
+    cash: Money
+    asset_count: int
+    created_at: datetime
 
 
 class SpeedIn(BaseModel):

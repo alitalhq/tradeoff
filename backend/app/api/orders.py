@@ -4,6 +4,7 @@ from app.api.deps import Conn
 from app.api.schemas import OrderCreate, OrderOut
 from app.api.sessions import load_session
 from app.auth.deps import get_current_user
+from app.live.clock import utcnow
 from app.trading.errors import OrderRejected
 from app.trading.orders import place_order
 
@@ -19,6 +20,10 @@ def create_order(*, session_id: int, body: OrderCreate, user_id: int = Depends(g
     session = load_session(conn, session_id, user_id)
     if conn.execute("SELECT 1 FROM asset WHERE id = %s", (body.asset_id,)).fetchone() is None:
         raise HTTPException(status_code=404, detail="asset not found")
+    if session["mode"] == "live":
+        # Stamp the order with the real time it was placed, not the last clock tick.
+        conn.execute("UPDATE sim_session SET sim_time = greatest(sim_time, %s) WHERE id = %s AND status = 'running'",
+                     (utcnow(), session_id))
     try:
         order_id = place_order(conn, session["portfolio_id"], body.asset_id, body.side, body.quantity,
                                body.order_type, body.limit_price)
