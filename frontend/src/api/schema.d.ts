@@ -280,6 +280,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/live/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Live Status */
+        get: operations["live_status_api_live_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/llm-models": {
         parameters: {
             query?: never;
@@ -304,7 +321,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List Sessions
+         * @description The user's own sessions, newest first. Arena sessions are listed under their competition.
+         */
+        get: operations["list_sessions_api_sessions_get"];
         put?: never;
         /** Create Session */
         post: operations["create_session_api_sessions_post"];
@@ -553,6 +574,23 @@ export interface paths {
         put?: never;
         /** Step */
         post: operations["step_api_sessions__session_id__step_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop Session */
+        post: operations["stop_session_api_sessions__session_id__stop_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -868,6 +906,17 @@ export interface components {
             /** Agent Id */
             agent_id: number;
         };
+        /** LiveStatus */
+        LiveStatus: {
+            /** Configured */
+            configured: boolean;
+            /** Feed */
+            feed: string;
+            /** Streams */
+            streams: {
+                [key: string]: components["schemas"]["StreamStatus"];
+            };
+        };
         /** LoginIn */
         LoginIn: {
             /** Email */
@@ -1061,7 +1110,11 @@ export interface components {
             /** Wins */
             wins: number;
         };
-        /** SessionCreate */
+        /**
+         * SessionCreate
+         * @description A replay needs start_at and end_at. A live session starts now on the server, runs on minute
+         *     bars until it is stopped, and needs its assets listed.
+         */
         SessionCreate: {
             /** Asset Ids */
             asset_ids?: number[] | null;
@@ -1086,11 +1139,8 @@ export interface components {
              * @default 1
              */
             speed: number | string;
-            /**
-             * Start At
-             * Format: date-time
-             */
-            start_at: string;
+            /** Start At */
+            start_at?: string | null;
         };
         /** SessionOut */
         SessionOut: {
@@ -1130,6 +1180,46 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** SessionSummary */
+        SessionSummary: {
+            /** Asset Count */
+            asset_count: number;
+            /**
+             * Bar Timeframe
+             * @enum {string}
+             */
+            bar_timeframe: "1m" | "1h" | "1d";
+            /** Cash */
+            cash: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** End At */
+            end_at: string | null;
+            /** Id */
+            id: number;
+            /** Initial Cash */
+            initial_cash: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "live" | "replay";
+            /**
+             * Sim Time
+             * Format: date-time
+             */
+            sim_time: string;
+            /**
+             * Start At
+             * Format: date-time
+             */
+            start_at: string;
+            /** Status */
+            status: string;
+        };
         /**
          * SpeedIn
          * @description Replay steps per real second.
@@ -1160,6 +1250,17 @@ export interface components {
             return_pct: string;
             /** Trade Count */
             trade_count: number;
+        };
+        /** StreamStatus */
+        StreamStatus: {
+            /** Connected */
+            connected: boolean;
+            /** Error */
+            error: string | null;
+            /** Last Message At */
+            last_message_at: string | null;
+            /** Symbols */
+            symbols: string[];
         };
         /** TradeReviewOut */
         TradeReviewOut: {
@@ -1839,6 +1940,26 @@ export interface operations {
             };
         };
     };
+    live_status_api_live_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveStatus"];
+                };
+            };
+        };
+    };
     list_models_api_llm_models_get: {
         parameters: {
             query?: never;
@@ -1855,6 +1976,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ModelOut"][];
+                };
+            };
+        };
+    };
+    list_sessions_api_sessions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionSummary"][];
                 };
             };
         };
@@ -1880,6 +2021,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SessionOut"];
                 };
+            };
+            /** @description Live data is not configured on this server */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -2418,6 +2566,44 @@ export interface operations {
                 };
             };
             /** @description The session cannot do this right now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_session_api_sessions__session_id__stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Conflict */
             409: {
                 headers: {
                     [name: string]: unknown;

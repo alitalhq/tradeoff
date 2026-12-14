@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     alpaca_api_secret_key: str = ""
     alpaca_data_url: str = "https://data.alpaca.markets"
     alpaca_trading_url: str = "https://paper-api.alpaca.markets"
+    alpaca_stream_url: str = "wss://stream.data.alpaca.markets"
     # "iex" works on every Alpaca account; "sip" needs a market data subscription for recent data.
     alpaca_feed: str = "iex"
 

@@ -703,6 +703,32 @@
         "title": "JoinIn",
         "type": "object"
       },
+      "LiveStatus": {
+        "properties": {
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "feed": {
+            "title": "Feed",
+            "type": "string"
+          },
+          "streams": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/StreamStatus"
+            },
+            "title": "Streams",
+            "type": "object"
+          }
+        },
+        "required": [
+          "configured",
+          "feed",
+          "streams"
+        ],
+        "title": "LiveStatus",
+        "type": "object"
+      },
       "LoginIn": {
         "properties": {
           "email": {
@@ -1271,6 +1297,7 @@
         "type": "object"
       },
       "SessionCreate": {
+        "description": "A replay needs start_at and end_at. A live session starts now on the server, runs on minute\nbars until it is stopped, and needs its assets listed.",
         "properties": {
           "asset_ids": {
             "anyOf": [
@@ -1355,15 +1382,21 @@
             "title": "Speed"
           },
           "start_at": {
-            "format": "date-time",
-            "title": "Start At",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start At"
           }
         },
         "required": [
           "mode",
           "bar_timeframe",
-          "start_at",
           "initial_cash"
         ],
         "title": "SessionCreate",
@@ -1470,6 +1503,89 @@
         "title": "SessionOut",
         "type": "object"
       },
+      "SessionSummary": {
+        "properties": {
+          "asset_count": {
+            "title": "Asset Count",
+            "type": "integer"
+          },
+          "bar_timeframe": {
+            "enum": [
+              "1m",
+              "1h",
+              "1d"
+            ],
+            "title": "Bar Timeframe",
+            "type": "string"
+          },
+          "cash": {
+            "title": "Cash",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "end_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "initial_cash": {
+            "title": "Initial Cash",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "live",
+              "replay"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "sim_time": {
+            "format": "date-time",
+            "title": "Sim Time",
+            "type": "string"
+          },
+          "start_at": {
+            "format": "date-time",
+            "title": "Start At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "mode",
+          "bar_timeframe",
+          "start_at",
+          "end_at",
+          "sim_time",
+          "status",
+          "initial_cash",
+          "cash",
+          "asset_count",
+          "created_at"
+        ],
+        "title": "SessionSummary",
+        "type": "object"
+      },
       "SpeedIn": {
         "description": "Replay steps per real second.",
         "properties": {
@@ -1571,6 +1687,52 @@
           "disabled_at_sim"
         ],
         "title": "StandingOut",
+        "type": "object"
+      },
+      "StreamStatus": {
+        "properties": {
+          "connected": {
+            "title": "Connected",
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "last_message_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Message At"
+          },
+          "symbols": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Symbols",
+            "type": "array"
+          }
+        },
+        "required": [
+          "connected",
+          "symbols",
+          "last_message_at",
+          "error"
+        ],
+        "title": "StreamStatus",
         "type": "object"
       },
       "TradeReviewOut": {
@@ -2501,6 +2663,27 @@
         ]
       }
     },
+    "/api/live/status": {
+      "get": {
+        "operationId": "live_status_api_live_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Live Status",
+        "tags": [
+          "live"
+        ]
+      }
+    },
     "/api/llm-models": {
       "get": {
         "operationId": "list_models_api_llm_models_get",
@@ -2527,6 +2710,30 @@
       }
     },
     "/api/sessions": {
+      "get": {
+        "description": "The user's own sessions, newest first. Arena sessions are listed under their competition.",
+        "operationId": "list_sessions_api_sessions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SessionSummary"
+                  },
+                  "title": "Response List Sessions Api Sessions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Sessions",
+        "tags": [
+          "sessions"
+        ]
+      },
       "post": {
         "operationId": "create_session_api_sessions_post",
         "requestBody": {
@@ -2549,6 +2756,9 @@
               }
             },
             "description": "Successful Response"
+          },
+          "409": {
+            "description": "Live data is not configured on this server"
           },
           "422": {
             "content": {
@@ -3340,6 +3550,51 @@
         "summary": "Step",
         "tags": [
           "replay"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/stop": {
+      "post": {
+        "operationId": "stop_session_api_sessions__session_id__stop_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stop Session",
+        "tags": [
+          "live"
         ]
       }
     },

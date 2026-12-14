@@ -3,10 +3,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import agents, auth, competitions, credentials, market, orders, replay, reviews, sessions
+from app.api import agents, auth, competitions, credentials, live, market, orders, replay, reviews, sessions
 from app.auth.csrf import OriginCheckMiddleware
 from app.config import get_settings
 from app.db import connect
+from app.live.service import live as live_service
 from app.replay.runner import runner
 from app.ws import routes as ws_routes
 
@@ -17,8 +18,10 @@ async def lifespan(_: FastAPI):
     if get_settings().runner_enabled:
         runner.attach(asyncio.get_running_loop())
         await runner.resume_running()
+        live_service.attach(asyncio.get_running_loop())
     yield
     await runner.stop_all()
+    await live_service.stop()
 
 
 app = FastAPI(title="TradeOff", version="0.1.0", lifespan=lifespan)
@@ -29,6 +32,7 @@ app.include_router(orders.router, prefix="/api")
 app.include_router(market.router, prefix="/api")
 app.include_router(replay.router, prefix="/api")
 app.include_router(reviews.router, prefix="/api")
+app.include_router(live.router, prefix="/api")
 app.include_router(credentials.router, prefix="/api")
 app.include_router(agents.router, prefix="/api")
 app.include_router(competitions.router, prefix="/api")
