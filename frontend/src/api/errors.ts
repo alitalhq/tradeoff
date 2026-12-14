@@ -24,7 +24,7 @@ const REASONS: Record<string, string> = {
   not_authenticated: "Your session has ended. Log in again.",
   bad_origin: "This request came from another site, so it was blocked.",
   period_limit_exceeded: "This order goes over the limit you set for the current period.",
-  insufficient_position: "You don't hold enough shares to sell that many.",
+  insufficient_position: "You don't hold enough to sell that many.",
   insufficient_cash: "Not enough cash to cover this order.",
   no_trading_period: "Trading is closed: the session clock is outside every trading period.",
   order_too_large: "This order is too large to process.",
@@ -62,6 +62,11 @@ const STATUS_FALLBACK: Record<number, string> = {
   404: "Not found.",
   422: "Some fields are not valid. Check them and try again.",
 };
+
+/** Why an order was rejected, in plain words. */
+export function describeReason(reason: string | null | undefined): string {
+  return (reason && REASONS[reason]) || "The order was rejected.";
+}
 
 /** Plain-language message for an error, suitable for a toast or an inline notice. */
 export function describeError(error: unknown): string {

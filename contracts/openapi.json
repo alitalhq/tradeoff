@@ -703,6 +703,39 @@
         "title": "JoinIn",
         "type": "object"
       },
+      "LeaderboardRow": {
+        "properties": {
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "equity": {
+            "title": "Equity",
+            "type": "string"
+          },
+          "is_me": {
+            "title": "Is Me",
+            "type": "boolean"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "return_pct": {
+            "title": "Return Pct",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rank",
+          "display_name",
+          "equity",
+          "return_pct",
+          "is_me"
+        ],
+        "title": "LeaderboardRow",
+        "type": "object"
+      },
       "LiveStatus": {
         "properties": {
           "configured": {
@@ -1101,6 +1134,67 @@
         "title": "PositionOut",
         "type": "object"
       },
+      "QuoteOut": {
+        "description": "A coin's newest price; price is null until the feed has sent one.",
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "open_24h": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open 24H"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "quoted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quoted At"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset_id",
+          "symbol",
+          "name",
+          "price",
+          "open_24h",
+          "quoted_at"
+        ],
+        "title": "QuoteOut",
+        "type": "object"
+      },
       "RegisterIn": {
         "properties": {
           "display_name": {
@@ -1463,6 +1557,10 @@
             "title": "Initial Cash",
             "type": "string"
           },
+          "is_main": {
+            "title": "Is Main",
+            "type": "boolean"
+          },
           "mode": {
             "title": "Mode",
             "type": "string"
@@ -1519,6 +1617,7 @@
           "status",
           "initial_cash",
           "period_length_days",
+          "is_main",
           "portfolio_id",
           "periods",
           "asset_ids"
@@ -1570,6 +1669,10 @@
             "title": "Initial Cash",
             "type": "string"
           },
+          "is_main": {
+            "title": "Is Main",
+            "type": "boolean"
+          },
           "mode": {
             "enum": [
               "live",
@@ -1604,7 +1707,8 @@
           "initial_cash",
           "cash",
           "asset_count",
-          "created_at"
+          "created_at",
+          "is_main"
         ],
         "title": "SessionSummary",
         "type": "object"
@@ -1924,6 +2028,49 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/account": {
+      "get": {
+        "operationId": "get_account_api_account_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Account",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/account/reset": {
+      "post": {
+        "description": "Close the current account (kept for the record) and open a new one with the starting cash.",
+        "operationId": "reset_account_api_account_reset_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Reset Account",
+        "tags": [
+          "account"
+        ]
+      }
+    },
     "/api/agents": {
       "get": {
         "operationId": "list_agents_api_agents_get",
@@ -2686,6 +2833,32 @@
         ]
       }
     },
+    "/api/leaderboard": {
+      "get": {
+        "description": "Everyone's open main account, best first. Shows display names only.",
+        "operationId": "leaderboard_api_leaderboard_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LeaderboardRow"
+                  },
+                  "title": "Response Leaderboard Api Leaderboard Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Leaderboard",
+        "tags": [
+          "account"
+        ]
+      }
+    },
     "/api/live/status": {
       "get": {
         "operationId": "live_status_api_live_status_get",
@@ -2729,6 +2902,31 @@
         "summary": "List Models",
         "tags": [
           "arena"
+        ]
+      }
+    },
+    "/api/market/quotes": {
+      "get": {
+        "operationId": "quotes_api_market_quotes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QuoteOut"
+                  },
+                  "title": "Response Quotes Api Market Quotes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Quotes",
+        "tags": [
+          "account"
         ]
       }
     },

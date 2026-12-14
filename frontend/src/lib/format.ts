@@ -23,6 +23,14 @@ export function formatMoney(value: string | number): string {
   return money.format(Number(value));
 }
 
+const precise = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 4 });
+
+/** A coin price: cheap coins keep four decimals so their moves stay visible. */
+export function formatPrice(value: string | number): string {
+  const n = Number(value);
+  return Math.abs(n) < 10 ? precise.format(n) : money.format(n);
+}
+
 export function formatQuantity(value: string | number): string {
   return quantity.format(Number(value));
 }

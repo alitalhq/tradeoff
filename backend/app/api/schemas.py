@@ -67,6 +67,7 @@ class SessionOut(BaseModel):
     status: str
     initial_cash: Money
     period_length_days: int | None
+    is_main: bool
     portfolio_id: int
     periods: list[PeriodOut]
     asset_ids: list[int]
@@ -84,6 +85,7 @@ class SessionSummary(BaseModel):
     cash: Money
     asset_count: int
     created_at: datetime
+    is_main: bool
 
 
 class SpeedIn(BaseModel):
@@ -171,3 +173,21 @@ class UserOut(BaseModel):
     id: int
     email: str
     display_name: str
+
+
+class QuoteOut(BaseModel):
+    """A coin's newest price; price is null until the feed has sent one."""
+    asset_id: int
+    symbol: str
+    name: str
+    price: Money | None
+    open_24h: Money | None
+    quoted_at: datetime | None
+
+
+class LeaderboardRow(BaseModel):
+    rank: int
+    display_name: str
+    equity: Money
+    return_pct: Decimal
+    is_me: bool

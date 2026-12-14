@@ -32,8 +32,17 @@ export function SessionClock({ simTime, startAt, endAt, status = "created", peri
   if (!simTime || !startAt) {
     return <p className="text-sm text-muted">No session open</p>;
   }
-  const { date, time } = formatSimDate(simTime);
   const isReplay = Boolean(endAt);
+  if (!isReplay) {
+    return (
+      <p className="flex items-center gap-2 text-sm font-medium">
+        <span aria-hidden className={`size-2 rounded-full ${status === "running" ? "animate-pulse bg-gain" : "bg-muted"}`} />
+        {status === "running" ? "Live" : "Closed"}
+        <span className="hidden font-normal text-muted sm:inline">· prices update every second</span>
+      </p>
+    );
+  }
+  const { date, time } = formatSimDate(simTime);
   const now = Date.parse(simTime);
   const start = Date.parse(startAt);
   const span = endAt ? Date.parse(endAt) - start : 0;

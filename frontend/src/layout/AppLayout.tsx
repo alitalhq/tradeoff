@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { BriefcaseBusiness, History, LogOut, Radio, Swords } from "lucide-react";
+import { BriefcaseBusiness, ChartCandlestick, History, LogOut, Swords, Trophy } from "lucide-react";
 import { NavLink, Outlet, useNavigate } from "react-router";
 import { useLogout, useMe } from "../api/auth";
 import { useSession } from "../api/hooks";
@@ -10,10 +10,15 @@ import { applyMessage } from "../session/stream";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV = [
+  { to: "/trade", label: "Trade", icon: ChartCandlestick },
+  { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
+];
+
+// Extras: trading the past, AI agents and the report card of those sessions.
+const PRACTICE = [
   { to: "/replay", label: "Time Machine", icon: History },
-  { to: "/portfolio", label: "Portfolio", icon: BriefcaseBusiness },
-  { to: "/arena", label: "Arena", icon: Swords },
-  { to: "/live", label: "Live", icon: Radio },
+  { to: "/arena", label: "AI Arena", icon: Swords },
+  { to: "/portfolio", label: "Report card", icon: BriefcaseBusiness },
 ];
 
 /** The one socket for the active session: every pushed message is folded into the query cache. */
@@ -65,6 +70,22 @@ function UserMenu() {
   );
 }
 
+function NavItem({ to, label, icon: Icon }: { to: string; label: string; icon: typeof History }) {
+  return (
+    <NavLink
+      to={to}
+      className={({ isActive }) =>
+        `flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs md:min-h-10 md:flex-none md:flex-row md:justify-start md:gap-2.5 md:rounded-md md:px-3 md:text-sm ${
+          isActive ? "text-accent md:bg-accent/10" : "text-muted hover:text-ink md:hover:bg-rule/50"
+        }`
+      }
+    >
+      <Icon aria-hidden className="size-5 md:size-4" />
+      {label}
+    </NavLink>
+  );
+}
+
 export function AppLayout() {
   const { sessionId } = useActiveSession();
 
@@ -89,20 +110,9 @@ export function AppLayout() {
           aria-label="Main"
           className="fixed inset-x-0 bottom-0 z-30 flex border-t border-rule bg-raised md:static md:w-52 md:flex-col md:gap-0.5 md:border-r md:border-t-0 md:p-2"
         >
-          {NAV.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) =>
-                `flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs md:min-h-10 md:flex-none md:flex-row md:justify-start md:gap-2.5 md:rounded-md md:px-3 md:text-sm ${
-                  isActive ? "text-accent md:bg-accent/10" : "text-muted hover:text-ink md:hover:bg-rule/50"
-                }`
-              }
-            >
-              <Icon aria-hidden className="size-5 md:size-4" />
-              {label}
-            </NavLink>
-          ))}
+          {NAV.map((item) => <NavItem key={item.to} {...item} />)}
+          <p className="hidden px-3 pb-1 pt-5 text-xs font-medium uppercase tracking-wide text-muted md:block">Practice</p>
+          {PRACTICE.map((item) => <NavItem key={item.to} {...item} />)}
         </nav>
         <main id="main" className="min-w-0 flex-1 p-4 pb-20 md:p-6">
           <Outlet />

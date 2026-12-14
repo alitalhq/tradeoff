@@ -12,9 +12,11 @@ export async function unwrap<T>(call: Promise<Result<T>>): Promise<T> {
 }
 
 export const queryKeys = {
+  account: ["account"] as const,
+  quotes: ["quotes"] as const,
+  leaderboard: ["leaderboard"] as const,
   assets: ["assets"] as const,
   sessions: ["sessions"] as const,
-  liveStatus: ["live-status"] as const,
   report: (id: number) => ["session", id, "report"] as const,
   equity: (id: number) => ["session", id, "equity"] as const,
   session: (id: number) => ["session", id] as const,
@@ -24,20 +26,55 @@ export const queryKeys = {
   news: (id: number, assetId: number | null) => ["session", id, "news", assetId] as const,
 };
 
+/** The user's main account: a live crypto session, opened on first visit with the starting cash. */
+export function useAccount() {
+  return useQuery({ queryKey: queryKeys.account, queryFn: () => unwrap(api.GET("/api/account")) });
+}
+
+export function useResetAccount() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(api.POST("/api/account/reset")),
+    onSuccess: (session) => {
+      client.setQueryData(queryKeys.account, session);
+      client.invalidateQueries({ queryKey: queryKeys.sessions });
+      client.invalidateQueries({ queryKey: queryKeys.leaderboard });
+    },
+  });
+}
+
+/** Coin prices; kept current by the account's socket, refetched now and then in case it drops. */
+export function useQuotes() {
+  return useQuery({
+    queryKey: queryKeys.quotes,
+    queryFn: () => unwrap(api.GET("/api/market/quotes")),
+    refetchInterval: 30_000,
+  });
+}
+
+export function useLeaderboard() {
+  return useQuery({
+    queryKey: queryKeys.leaderboard,
+    queryFn: () => unwrap(api.GET("/api/leaderboard")),
+    refetchInterval: 15_000,
+  });
+}
+
 export function useAssets() {
   return useQuery({ queryKey: queryKeys.assets, queryFn: () => unwrap(api.GET("/api/assets")) });
 }
 
-export function useSessions() {
-  return useQuery({ queryKey: queryKeys.sessions, queryFn: () => unwrap(api.GET("/api/sessions")) });
+/** Stocks only: the coins trade live on the main account and have no long history to replay. */
+export function useStocks() {
+  return useQuery({
+    queryKey: queryKeys.assets,
+    queryFn: () => unwrap(api.GET("/api/assets")),
+    select: (assets) => assets.filter((a) => a.sector !== "Crypto"),
+  });
 }
 
-export function useLiveStatus() {
-  return useQuery({
-    queryKey: queryKeys.liveStatus,
-    queryFn: () => unwrap(api.GET("/api/live/status")),
-    refetchInterval: 15_000,
-  });
+export function useSessions() {
+  return useQuery({ queryKey: queryKeys.sessions, queryFn: () => unwrap(api.GET("/api/sessions")) });
 }
 
 export function useSession(sessionId: number | null) {
@@ -95,18 +132,6 @@ export function useCreateSession() {
     onSuccess: (session) => {
       client.setQueryData(queryKeys.session(session.id), session);
       client.invalidateQueries({ queryKey: queryKeys.sessions });
-    },
-  });
-}
-
-export function useStopSession(sessionId: number) {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: () => unwrap(api.POST("/api/sessions/{session_id}/stop", { params: { path: { session_id: sessionId } } })),
-    onSuccess: (session) => {
-      client.setQueryData(queryKeys.session(sessionId), session);
-      client.invalidateQueries({ queryKey: queryKeys.sessions });
-      client.invalidateQueries({ queryKey: queryKeys.orders(sessionId) });
     },
   });
 }

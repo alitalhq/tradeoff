@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Schemas } from "../api/client";
 import { describeError } from "../api/errors";
-import { useAssets, useCreateSession } from "../api/hooks";
+import { useStocks, useCreateSession } from "../api/hooks";
 import { Button } from "../components/ui/Button";
 import { Field } from "../components/ui/Field";
 import { Modal } from "../components/ui/Modal";
@@ -11,7 +11,6 @@ import { AssetPicker } from "./AssetPicker";
 type Session = Schemas["SessionOut"];
 
 const CASH = /^\d+(\.\d{1,2})?$/;
-const MAX_LIVE = 30;
 
 const NEW_YORK = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23",
@@ -41,7 +40,7 @@ export function NewReplayModal({ open, onClose, onCreated }: {
   onClose: () => void;
   onCreated: (session: Session) => void;
 }) {
-  const assets = useAssets();
+  const assets = useStocks();
   const create = useCreateSession();
   const [form, setForm] = useState({ start: "2025-01-02", end: "2025-06-30", timeframe: "1d", cash: "10000", period: "", speed: "2" });
   const [assetIds, setAssetIds] = useState<number[]>([]);
@@ -94,48 +93,6 @@ export function NewReplayModal({ open, onClose, onCreated }: {
         {assets.data && (
           <AssetPicker assets={assets.data} selected={assetIds} onChange={setAssetIds}
             label="Stocks (none selected = all)" max={200} />
-        )}
-      </form>
-    </Modal>
-  );
-}
-
-export function NewLiveModal({ open, onClose, onCreated }: {
-  open: boolean;
-  onClose: () => void;
-  onCreated: (session: Session) => void;
-}) {
-  const assets = useAssets();
-  const create = useCreateSession();
-  const [cash, setCash] = useState("10000");
-  const [assetIds, setAssetIds] = useState<number[]>([]);
-  const [error, setError] = useState<string | null>(null);
-
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!assetIds.length) return setError("Pick at least one stock to follow.");
-    if (!CASH.test(cash) || Number(cash) <= 0) return setError("Starting cash must be a positive amount.");
-    setError(null);
-    create.mutate(
-      { mode: "live", bar_timeframe: "1m", initial_cash: cash, speed: "1", asset_ids: assetIds },
-      { onSuccess: (s) => { onCreated(s); onClose(); }, onError: (e) => setError(describeError(e)) },
-    );
-  };
-
-  return (
-    <Modal open={open} onClose={onClose} title="New live session"
-      footer={<>
-        <Button variant="quiet" onClick={onClose}>Cancel</Button>
-        <Button type="submit" form="new-live" busy={create.isPending}>Start live session</Button>
-      </>}>
-      <form id="new-live" className="flex flex-col gap-3" onSubmit={submit} noValidate>
-        <p className="text-sm text-muted">
-          Paper trade today's market on one-minute bars. Orders fill at the next minute's open.
-        </p>
-        {error && <p role="alert" className="text-sm text-loss">{error}</p>}
-        <Field label="Starting cash ($)" inputMode="decimal" value={cash} onChange={(e) => setCash(e.target.value)} />
-        {assets.data && (
-          <AssetPicker assets={assets.data} selected={assetIds} onChange={setAssetIds} max={MAX_LIVE} />
         )}
       </form>
     </Modal>

@@ -90,40 +90,6 @@ describe("Portfolio", () => {
   });
 });
 
-describe("Live", () => {
-  test("explains the missing Alpaca keys", async () => {
-    fakeApi({
-      "GET /api/live/status": { configured: false, feed: "iex", streams: {} },
-      "GET /api/sessions": [],
-      "GET /api/assets": ASSETS,
-    });
-    renderApp("/live");
-    expect(await screen.findByText("Live data isn't set up")).toBeInTheDocument();
-  });
-
-  test("a running live session can be ended", async () => {
-    const live = { ...summary, id: 9, mode: "live", bar_timeframe: "1m", end_at: null, status: "running" };
-    const spies = fakeApi({
-      "GET /api/live/status": { configured: true, feed: "iex", streams: { bars: { connected: true, symbols: ["ALFA"], last_message_at: null, error: null } } },
-      "GET /api/sessions": [live],
-      "GET /api/assets": ASSETS,
-      "GET /api/sessions/{session_id}": session({ id: 9, mode: "live", bar_timeframe: "1m", end_at: null, status: "running" }),
-      "GET /api/sessions/{session_id}/bars": [],
-      "GET /api/sessions/{session_id}/orders": [],
-      "GET /api/sessions/{session_id}/portfolio": { cash: "10000.00", positions: [] },
-      "GET /api/sessions/{session_id}/news": [],
-      "POST /api/sessions/{session_id}/stop": session({ id: 9, mode: "live", status: "finished" }),
-    });
-    renderApp("/live");
-    expect(await screen.findByText("streaming 1 stock")).toBeInTheDocument();
-    const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: /End session/ }));
-    await waitFor(() => expect(spies.POST).toHaveBeenCalledWith("/api/sessions/{session_id}/stop", {
-      params: { path: { session_id: 9 } },
-    }));
-  });
-});
-
 describe("Arena", () => {
   test("lists competitions and switches to the keys tab", async () => {
     fakeApi({

@@ -16,7 +16,7 @@ router = APIRouter(prefix="/sessions", tags=["sessions"])
 
 SESSION_SQL = """
 SELECT s.id, s.mode, s.bar_timeframe, s.start_at, s.end_at, s.sim_time, s.speed, s.status,
-       s.initial_cash, s.period_length_days, p.id AS portfolio_id
+       s.initial_cash, s.period_length_days, s.is_main, p.id AS portfolio_id
 FROM sim_session s
 JOIN portfolio p ON p.session_id = s.id AND p.user_id = s.owner_user_id
 WHERE s.id = %s AND s.owner_user_id = %s
@@ -43,7 +43,7 @@ def list_sessions(*, user_id: int = Depends(get_current_user), conn: Conn):
     """The user's own sessions, newest first. Arena sessions are listed under their competition."""
     return conn.execute(
         "SELECT s.id, s.mode, s.bar_timeframe, s.start_at, s.end_at, s.sim_time, s.status, s.initial_cash, "
-        "s.created_at, p.cash, (SELECT count(*) FROM session_asset sa WHERE sa.session_id = s.id) AS asset_count "
+        "s.created_at, s.is_main, p.cash, (SELECT count(*) FROM session_asset sa WHERE sa.session_id = s.id) AS asset_count "
         "FROM sim_session s JOIN portfolio p ON p.session_id = s.id AND p.user_id = s.owner_user_id "
         "WHERE s.owner_user_id = %s AND NOT EXISTS (SELECT 1 FROM competition c WHERE c.session_id = s.id) "
         "ORDER BY s.created_at DESC, s.id DESC LIMIT 200",

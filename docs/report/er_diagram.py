@@ -18,7 +18,7 @@ LAYOUT = [
     ("Oturum ve işlem", ["sim_session", "trading_period", "session_asset", "portfolio", "period_limit",
                          "trade_order", "fill"]),
     ("Değerlendirme", ["trade_review", "trade_review_news", "report_comment", "corporate_action_applied"]),
-    ("Piyasa verisi", ["asset", "sector", "exchange", "price_bar", "corporate_action", "news", "news_asset",
+    ("Piyasa verisi", ["asset", "sector", "exchange", "price_bar", "live_quote", "corporate_action", "news", "news_asset",
                        "ingest_run"]),
 ]
 COL_W, GAP_X, LINE_H, HEAD_H, GAP_Y, TOP = 210, 95, 15, 22, 26, 46

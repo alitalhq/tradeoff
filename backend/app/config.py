@@ -22,6 +22,17 @@ class Settings(BaseSettings):
     # "iex" works on every Alpaca account; "sip" needs a market data subscription for recent data.
     alpaca_feed: str = "iex"
 
+    # Binance public market data for the crypto main accounts; None means on except in tests.
+    crypto_feed_enabled: bool | None = None
+    binance_stream_url: str = "wss://data-stream.binance.vision"
+    binance_rest_url: str = "https://data-api.binance.vision"
+
+    @property
+    def crypto_enabled(self) -> bool:
+        if self.crypto_feed_enabled is not None:
+            return self.crypto_feed_enabled
+        return self.app_env != "test"
+
     @property
     def alpaca_configured(self) -> bool:
         return bool(self.alpaca_api_key_id and self.alpaca_api_secret_key)

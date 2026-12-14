@@ -4,6 +4,43 @@
  */
 
 export interface paths {
+    "/api/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Account */
+        get: operations["get_account_api_account_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/account/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset Account
+         * @description Close the current account (kept for the record) and open a new one with the starting cash.
+         */
+        post: operations["reset_account_api_account_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/agents": {
         parameters: {
             query?: never;
@@ -280,6 +317,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Leaderboard
+         * @description Everyone's open main account, best first. Shows display names only.
+         */
+        get: operations["leaderboard_api_leaderboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/live/status": {
         parameters: {
             query?: never;
@@ -306,6 +363,23 @@ export interface paths {
         };
         /** List Models */
         get: operations["list_models_api_llm_models_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/market/quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quotes */
+        get: operations["quotes_api_market_quotes_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -906,6 +980,19 @@ export interface components {
             /** Agent Id */
             agent_id: number;
         };
+        /** LeaderboardRow */
+        LeaderboardRow: {
+            /** Display Name */
+            display_name: string;
+            /** Equity */
+            equity: string;
+            /** Is Me */
+            is_me: boolean;
+            /** Rank */
+            rank: number;
+            /** Return Pct */
+            return_pct: string;
+        };
         /** LiveStatus */
         LiveStatus: {
             /** Configured */
@@ -1048,6 +1135,24 @@ export interface components {
             /** Symbol */
             symbol: string;
         };
+        /**
+         * QuoteOut
+         * @description A coin's newest price; price is null until the feed has sent one.
+         */
+        QuoteOut: {
+            /** Asset Id */
+            asset_id: number;
+            /** Name */
+            name: string;
+            /** Open 24H */
+            open_24h: string | null;
+            /** Price */
+            price: string | null;
+            /** Quoted At */
+            quoted_at: string | null;
+            /** Symbol */
+            symbol: string;
+        };
         /** RegisterIn */
         RegisterIn: {
             /** Display Name */
@@ -1161,6 +1266,8 @@ export interface components {
             id: number;
             /** Initial Cash */
             initial_cash: string;
+            /** Is Main */
+            is_main: boolean;
             /** Mode */
             mode: string;
             /** Period Length Days */
@@ -1206,6 +1313,8 @@ export interface components {
             id: number;
             /** Initial Cash */
             initial_cash: string;
+            /** Is Main */
+            is_main: boolean;
             /**
              * Mode
              * @enum {string}
@@ -1332,6 +1441,46 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_account_api_account_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+        };
+    };
+    reset_account_api_account_reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+        };
+    };
     list_agents_api_agents_get: {
         parameters: {
             query?: never;
@@ -1944,6 +2093,26 @@ export interface operations {
             };
         };
     };
+    leaderboard_api_leaderboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaderboardRow"][];
+                };
+            };
+        };
+    };
     live_status_api_live_status_get: {
         parameters: {
             query?: never;
@@ -1980,6 +2149,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ModelOut"][];
+                };
+            };
+        };
+    };
+    quotes_api_market_quotes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuoteOut"][];
                 };
             };
         };

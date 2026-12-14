@@ -360,6 +360,43 @@
       ],
       "title": "PeriodMessage",
       "type": "object"
+    },
+    "QuoteMessage": {
+      "description": "The newest price of a live asset, about once a second. open_24h gives the day's change.",
+      "properties": {
+        "asset_id": {
+          "title": "Asset Id",
+          "type": "integer"
+        },
+        "open_24h": {
+          "title": "Open 24H",
+          "type": "string"
+        },
+        "price": {
+          "title": "Price",
+          "type": "string"
+        },
+        "quoted_at": {
+          "format": "date-time",
+          "title": "Quoted At",
+          "type": "string"
+        },
+        "type": {
+          "const": "quote",
+          "default": "quote",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "asset_id",
+        "price",
+        "open_24h",
+        "quoted_at"
+      ],
+      "title": "QuoteMessage",
+      "type": "object"
     }
   },
   "discriminator": {
@@ -370,7 +407,8 @@
       "decision": "#/$defs/DecisionMessage",
       "fill": "#/$defs/FillMessage",
       "news": "#/$defs/NewsMessage",
-      "period": "#/$defs/PeriodMessage"
+      "period": "#/$defs/PeriodMessage",
+      "quote": "#/$defs/QuoteMessage"
     },
     "propertyName": "type"
   },
@@ -383,6 +421,9 @@
     },
     {
       "$ref": "#/$defs/NewsMessage"
+    },
+    {
+      "$ref": "#/$defs/QuoteMessage"
     },
     {
       "$ref": "#/$defs/FillMessage"

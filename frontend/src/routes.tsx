@@ -3,12 +3,13 @@ import { RequireAuth } from "./auth/RequireAuth";
 import { AppLayout } from "./layout/AppLayout";
 import { ArenaPage } from "./pages/Arena";
 import { CompetitionPage } from "./pages/Competition";
-import { LivePage } from "./pages/Live";
+import { LeaderboardPage } from "./pages/Leaderboard";
 import { LoginPage } from "./pages/Login";
 import { NotFoundPage } from "./pages/NotFound";
 import { PortfolioPage } from "./pages/Portfolio";
 import { RegisterPage } from "./pages/Register";
 import { ReplayPage } from "./pages/Replay";
+import { TradePage } from "./pages/Trade";
 
 export const routes: RouteObject[] = [
   { path: "/login", element: <LoginPage /> },
@@ -21,8 +22,10 @@ export const routes: RouteObject[] = [
       </RequireAuth>
     ),
     children: [
-      { index: true, element: <Navigate to="/replay" replace /> },
-      { path: "live", element: <LivePage /> },
+      { index: true, element: <Navigate to="/trade" replace /> },
+      { path: "trade", element: <TradePage /> },
+      { path: "leaderboard", element: <LeaderboardPage /> },
+      { path: "live", element: <Navigate to="/trade" replace /> },
       { path: "replay", element: <ReplayPage /> },
       { path: "arena", element: <ArenaPage /> },
       { path: "arena/:competitionId", element: <CompetitionPage /> },
