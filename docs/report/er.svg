@@ -1,0 +1,325 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1565 813" width="1565" height="813" font-family="Helvetica, Arial, sans-serif" font-size="11">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6472"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<text x="40" y="26" font-size="13" font-weight="bold" fill="#3b4bc8">Kullanıcı ve model</text>
+<text x="345" y="26" font-size="13" font-weight="bold" fill="#3b4bc8">Yarışma</text>
+<text x="650" y="26" font-size="13" font-weight="bold" fill="#3b4bc8">Oturum ve işlem</text>
+<text x="955" y="26" font-size="13" font-weight="bold" fill="#3b4bc8">Değerlendirme</text>
+<text x="1260" y="26" font-size="13" font-weight="bold" fill="#3b4bc8">Piyasa verisi</text>
+<path d="M345,98.5 C297.5,98.5 297.5,61.0 250,61.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M345,98.5 C297.5,98.5 297.5,435.0 250,435.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M345,98.5 C297.5,98.5 297.5,248.0 250,248.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M555,315.5 C619.9166666666666,315.5 619.9166666666666,525.0 555,525.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M555,214.5 C604.3333333333334,214.5 604.3333333333334,98.5 555,98.5" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M555,214.5 C601.8333333333334,214.5 601.8333333333334,315.5 555,315.5" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M1470,91.0 C1531.1666666666667,91.0 1531.1666666666667,278.0 1470,278.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M1470,91.0 C1516.8333333333333,91.0 1516.8333333333333,192.0 1470,192.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M345,416.5 C297.5,416.5 297.5,61.0 250,61.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M555,416.5 C602.5,416.5 602.5,61.0 650,61.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M555,719.5 C907.5,719.5 907.5,61.0 1260,61.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M555,719.5 C625,719.5 625,416.5 555,416.5" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M555,525.0 C625,525.0 625,98.5 555,98.5" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M555,525.0 C603.0833333333334,525.0 603.0833333333334,416.5 555,416.5" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M555,525.0 C602.5,525.0 602.5,334.0 650,334.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M555,626.0 C601.8333333333334,626.0 601.8333333333334,525.0 555,525.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M1470,480.0 C1540,480.0 1540,91.0 1470,91.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M1165,409.0 C1212.5,409.0 1212.5,450.0 1260,450.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M955,409.0 C907.5,409.0 907.5,334.0 860,334.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M860,667.0 C906.8333333333334,667.0 906.8333333333334,566.0 860,566.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M250,457.5 C295.5833333333333,457.5 295.5833333333333,364.0 250,364.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M1470,682.0 C1540,682.0 1540,91.0 1470,91.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M1470,682.0 C1515.5833333333333,682.0 1515.5833333333333,588.5 1470,588.5" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M860,457.5 C906.8333333333334,457.5 906.8333333333334,356.5 860,356.5" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M860,457.5 C930,457.5 930,169.5 860,169.5" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M650,356.5 C450.0,356.5 450.0,61.0 250,61.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M860,356.5 C930,356.5 930,76.0 860,76.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M1470,371.5 C1540,371.5 1540,91.0 1470,91.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M955,315.5 C602.5,315.5 602.5,435.0 250,435.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M955,315.5 C907.5,315.5 907.5,334.0 860,334.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M860,263.0 C1060.0,263.0 1060.0,61.0 1260,61.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M860,263.0 C921.1666666666666,263.0 921.1666666666666,76.0 860,76.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M650,76.0 C450.0,76.0 450.0,61.0 250,61.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M650,566.0 C602.5,566.0 602.5,293.0 555,293.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M860,566.0 C1060.0,566.0 1060.0,61.0 1260,61.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M860,566.0 C924.9166666666666,566.0 924.9166666666666,356.5 860,356.5" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M1165,106.0 C1212.5,106.0 1212.5,61.0 1260,61.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M955,106.0 C907.5,106.0 907.5,652.0 860,652.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M955,106.0 C907.5,106.0 907.5,334.0 860,334.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M1165,222.0 C1212.5,222.0 1212.5,566.0 1260,566.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M1165,222.0 C1214.3333333333333,222.0 1214.3333333333333,106.0 1165,106.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M860,169.5 C905.5833333333334,169.5 905.5833333333334,76.0 860,76.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M250,270.5 C312.4166666666667,270.5 312.4166666666667,76.0 250,76.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M250,270.5 C295.5833333333333,270.5 295.5833333333333,364.0 250,364.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M250,169.5 C295.5833333333333,169.5 295.5833333333333,76.0 250,76.0" fill="none" stroke="#8a94a3" stroke-width="1" marker-end="url(#arrow)"/>
+<rect x="40" y="46" width="210" height="60" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="40" y="46" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="48" y="61" font-weight="bold" font-size="12">app_user</text>
+<text x="48" y="81">id</text>
+<text x="242" y="81" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="48" y="96">email</text>
+<text x="242" y="96" text-anchor="end" fill="#5b6472" font-size="10">UQ</text>
+<rect x="40" y="132" width="210" height="75" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="40" y="132" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="48" y="147" font-weight="bold" font-size="12">user_session</text>
+<text x="48" y="167">id</text>
+<text x="242" y="167" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="48" y="182">user_id</text>
+<text x="242" y="182" text-anchor="end" fill="#5b6472" font-size="10">FK</text>
+<text x="48" y="197">token_hash</text>
+<text x="242" y="197" text-anchor="end" fill="#5b6472" font-size="10">UQ</text>
+<rect x="40" y="233" width="210" height="75" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="40" y="233" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="48" y="248" font-weight="bold" font-size="12">user_api_credential</text>
+<text x="48" y="268">id</text>
+<text x="242" y="268" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="48" y="283">provider_id</text>
+<text x="242" y="283" text-anchor="end" fill="#5b6472" font-size="10">FK UQ</text>
+<text x="48" y="298">user_id</text>
+<text x="242" y="298" text-anchor="end" fill="#5b6472" font-size="10">FK UQ</text>
+<rect x="40" y="334" width="210" height="60" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="40" y="334" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="48" y="349" font-weight="bold" font-size="12">llm_provider</text>
+<text x="48" y="369">id</text>
+<text x="242" y="369" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="48" y="384">name</text>
+<text x="242" y="384" text-anchor="end" fill="#5b6472" font-size="10">UQ</text>
+<rect x="40" y="420" width="210" height="75" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="40" y="420" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="48" y="435" font-weight="bold" font-size="12">llm_model</text>
+<text x="48" y="455">id</text>
+<text x="242" y="455" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="48" y="470">provider_id</text>
+<text x="242" y="470" text-anchor="end" fill="#5b6472" font-size="10">FK UQ</text>
+<text x="48" y="485">model_code</text>
+<text x="242" y="485" text-anchor="end" fill="#5b6472" font-size="10">UQ</text>
+<rect x="345" y="46" width="210" height="105" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="345" y="46" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="353" y="61" font-weight="bold" font-size="12">agent</text>
+<text x="353" y="81">id</text>
+<text x="547" y="81" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="353" y="96">credential_id</text>
+<text x="547" y="96" text-anchor="end" fill="#5b6472" font-size="10">FK</text>
+<text x="353" y="111">model_id</text>
+<text x="547" y="111" text-anchor="end" fill="#5b6472" font-size="10">FK</text>
+<text x="353" y="126">owner_user_id</text>
+<text x="547" y="126" text-anchor="end" fill="#5b6472" font-size="10">FK UQ</text>
+<text x="353" y="141">name</text>
+<text x="547" y="141" text-anchor="end" fill="#5b6472" font-size="10">UQ</text>
+<rect x="345" y="177" width="210" height="75" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="345" y="177" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="353" y="192" font-weight="bold" font-size="12">agent_lesson</text>
+<text x="353" y="212">id</text>
+<text x="547" y="212" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="353" y="227">agent_id</text>
+<text x="547" y="227" text-anchor="end" fill="#5b6472" font-size="10">FK</text>
+<text x="353" y="242">source_decision_id</text>
+<text x="547" y="242" text-anchor="end" fill="#5b6472" font-size="10">FK</text>
+<rect x="345" y="278" width="210" height="75" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="345" y="278" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="353" y="293" font-weight="bold" font-size="12">agent_decision</text>
+<text x="353" y="313">id</text>
+<text x="547" y="313" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="353" y="328">competitor_id</text>
+<text x="547" y="328" text-anchor="end" fill="#5b6472" font-size="10">FK UQ</text>
+<text x="353" y="343">sim_time</text>
+<text x="547" y="343" text-anchor="end" fill="#5b6472" font-size="10">UQ</text>
+<rect x="345" y="379" width="210" height="75" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="345" y="379" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="353" y="394" font-weight="bold" font-size="12">competition</text>
+<text x="353" y="414">id</text>
+<text x="547" y="414" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="353" y="429">created_by</text>
+<text x="547" y="429" text-anchor="end" fill="#5b6472" font-size="10">FK</text>
+<text x="353" y="444">session_id</text>
+<text x="547" y="444" text-anchor="end" fill="#5b6472" font-size="10">FK UQ</text>
+<rect x="345" y="480" width="210" height="90" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="345" y="480" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="353" y="495" font-weight="bold" font-size="12">competitor</text>
+<text x="353" y="515">id</text>
+<text x="547" y="515" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="353" y="530">agent_id</text>
+<text x="547" y="530" text-anchor="end" fill="#5b6472" font-size="10">FK UQ</text>
+<text x="353" y="545">competition_id</text>
+<text x="547" y="545" text-anchor="end" fill="#5b6472" font-size="10">FK UQ</text>
+<text x="353" y="560">portfolio_id</text>
+<text x="547" y="560" text-anchor="end" fill="#5b6472" font-size="10">FK UQ</text>
+<rect x="345" y="596" width="210" height="60" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="345" y="596" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="353" y="611" font-weight="bold" font-size="12">competitor_equity</text>
+<text x="353" y="631">competitor_id</text>
+<text x="547" y="631" text-anchor="end" fill="#5b6472" font-size="10">PK FK</text>
+<text x="353" y="646">sim_time</text>
+<text x="547" y="646" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<rect x="345" y="682" width="210" height="75" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="345" y="682" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="353" y="697" font-weight="bold" font-size="12">competition_asset</text>
+<text x="353" y="717">asset_id</text>
+<text x="547" y="717" text-anchor="end" fill="#5b6472" font-size="10">PK FK</text>
+<text x="353" y="732">competition_id</text>
+<text x="547" y="732" text-anchor="end" fill="#5b6472" font-size="10">PK FK UQ</text>
+<text x="353" y="747">masked_symbol</text>
+<text x="547" y="747" text-anchor="end" fill="#5b6472" font-size="10">UQ</text>
+<rect x="650" y="46" width="210" height="60" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="650" y="46" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="658" y="61" font-weight="bold" font-size="12">sim_session</text>
+<text x="658" y="81">id</text>
+<text x="852" y="81" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="658" y="96">owner_user_id</text>
+<text x="852" y="96" text-anchor="end" fill="#5b6472" font-size="10">FK</text>
+<rect x="650" y="132" width="210" height="75" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="650" y="132" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="658" y="147" font-weight="bold" font-size="12">trading_period</text>
+<text x="658" y="167">id</text>
+<text x="852" y="167" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="658" y="182">session_id</text>
+<text x="852" y="182" text-anchor="end" fill="#5b6472" font-size="10">FK UQ</text>
+<text x="658" y="197">period_no</text>
+<text x="852" y="197" text-anchor="end" fill="#5b6472" font-size="10">UQ</text>
+<rect x="650" y="233" width="210" height="60" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="650" y="233" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="658" y="248" font-weight="bold" font-size="12">session_asset</text>
+<text x="658" y="268">asset_id</text>
+<text x="852" y="268" text-anchor="end" fill="#5b6472" font-size="10">PK FK</text>
+<text x="658" y="283">session_id</text>
+<text x="852" y="283" text-anchor="end" fill="#5b6472" font-size="10">PK FK</text>
+<rect x="650" y="319" width="210" height="75" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="650" y="319" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="658" y="334" font-weight="bold" font-size="12">portfolio</text>
+<text x="658" y="354">id</text>
+<text x="852" y="354" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="658" y="369">session_id</text>
+<text x="852" y="369" text-anchor="end" fill="#5b6472" font-size="10">FK UQ</text>
+<text x="658" y="384">user_id</text>
+<text x="852" y="384" text-anchor="end" fill="#5b6472" font-size="10">FK UQ</text>
+<rect x="650" y="420" width="210" height="75" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="650" y="420" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="658" y="435" font-weight="bold" font-size="12">period_limit</text>
+<text x="658" y="455">id</text>
+<text x="852" y="455" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="658" y="470">period_id</text>
+<text x="852" y="470" text-anchor="end" fill="#5b6472" font-size="10">FK UQ</text>
+<text x="658" y="485">portfolio_id</text>
+<text x="852" y="485" text-anchor="end" fill="#5b6472" font-size="10">FK UQ</text>
+<rect x="650" y="521" width="210" height="90" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="650" y="521" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="658" y="536" font-weight="bold" font-size="12">trade_order</text>
+<text x="658" y="556">id</text>
+<text x="852" y="556" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="658" y="571">asset_id</text>
+<text x="852" y="571" text-anchor="end" fill="#5b6472" font-size="10">FK</text>
+<text x="658" y="586">decision_id</text>
+<text x="852" y="586" text-anchor="end" fill="#5b6472" font-size="10">FK</text>
+<text x="658" y="601">portfolio_id</text>
+<text x="852" y="601" text-anchor="end" fill="#5b6472" font-size="10">FK</text>
+<rect x="650" y="637" width="210" height="60" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="650" y="637" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="658" y="652" font-weight="bold" font-size="12">fill</text>
+<text x="658" y="672">id</text>
+<text x="852" y="672" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="658" y="687">order_id</text>
+<text x="852" y="687" text-anchor="end" fill="#5b6472" font-size="10">FK UQ</text>
+<rect x="955" y="46" width="210" height="120" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="955" y="46" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="963" y="61" font-weight="bold" font-size="12">trade_review</text>
+<text x="963" y="81">id</text>
+<text x="1157" y="81" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="963" y="96">asset_id</text>
+<text x="1157" y="96" text-anchor="end" fill="#5b6472" font-size="10">FK</text>
+<text x="963" y="111">close_fill_id</text>
+<text x="1157" y="111" text-anchor="end" fill="#5b6472" font-size="10">FK UQ</text>
+<text x="963" y="126">open_fill_id</text>
+<text x="1157" y="126" text-anchor="end" fill="#5b6472" font-size="10">FK</text>
+<text x="963" y="141">portfolio_id</text>
+<text x="1157" y="141" text-anchor="end" fill="#5b6472" font-size="10">FK</text>
+<text x="963" y="156">review_type</text>
+<text x="1157" y="156" text-anchor="end" fill="#5b6472" font-size="10">UQ</text>
+<rect x="955" y="192" width="210" height="60" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="955" y="192" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="963" y="207" font-weight="bold" font-size="12">trade_review_news</text>
+<text x="963" y="227">news_id</text>
+<text x="1157" y="227" text-anchor="end" fill="#5b6472" font-size="10">PK FK</text>
+<text x="963" y="242">review_id</text>
+<text x="1157" y="242" text-anchor="end" fill="#5b6472" font-size="10">PK FK</text>
+<rect x="955" y="278" width="210" height="75" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="955" y="278" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="963" y="293" font-weight="bold" font-size="12">report_comment</text>
+<text x="963" y="313">id</text>
+<text x="1157" y="313" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="963" y="328">model_id</text>
+<text x="1157" y="328" text-anchor="end" fill="#5b6472" font-size="10">FK</text>
+<text x="963" y="343">portfolio_id</text>
+<text x="1157" y="343" text-anchor="end" fill="#5b6472" font-size="10">FK</text>
+<rect x="955" y="379" width="210" height="60" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="955" y="379" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="963" y="394" font-weight="bold" font-size="12">corporate_action_applied</text>
+<text x="963" y="414">corporate_action_id</text>
+<text x="1157" y="414" text-anchor="end" fill="#5b6472" font-size="10">PK FK</text>
+<text x="963" y="429">portfolio_id</text>
+<text x="1157" y="429" text-anchor="end" fill="#5b6472" font-size="10">PK FK</text>
+<rect x="1260" y="46" width="210" height="90" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="1260" y="46" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="1268" y="61" font-weight="bold" font-size="12">asset</text>
+<text x="1268" y="81">id</text>
+<text x="1462" y="81" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="1268" y="96">exchange_id</text>
+<text x="1462" y="96" text-anchor="end" fill="#5b6472" font-size="10">FK</text>
+<text x="1268" y="111">sector_id</text>
+<text x="1462" y="111" text-anchor="end" fill="#5b6472" font-size="10">FK</text>
+<text x="1268" y="126">symbol</text>
+<text x="1462" y="126" text-anchor="end" fill="#5b6472" font-size="10">UQ</text>
+<rect x="1260" y="162" width="210" height="60" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="1260" y="162" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="1268" y="177" font-weight="bold" font-size="12">sector</text>
+<text x="1268" y="197">id</text>
+<text x="1462" y="197" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="1268" y="212">name</text>
+<text x="1462" y="212" text-anchor="end" fill="#5b6472" font-size="10">UQ</text>
+<rect x="1260" y="248" width="210" height="60" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="1260" y="248" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="1268" y="263" font-weight="bold" font-size="12">exchange</text>
+<text x="1268" y="283">id</text>
+<text x="1462" y="283" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="1268" y="298">code</text>
+<text x="1462" y="298" text-anchor="end" fill="#5b6472" font-size="10">UQ</text>
+<rect x="1260" y="334" width="210" height="75" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="1260" y="334" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="1268" y="349" font-weight="bold" font-size="12">price_bar</text>
+<text x="1268" y="369">asset_id</text>
+<text x="1462" y="369" text-anchor="end" fill="#5b6472" font-size="10">PK FK</text>
+<text x="1268" y="384">bar_start</text>
+<text x="1462" y="384" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="1268" y="399">timeframe</text>
+<text x="1462" y="399" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<rect x="1260" y="435" width="210" height="90" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="1260" y="435" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="1268" y="450" font-weight="bold" font-size="12">corporate_action</text>
+<text x="1268" y="470">id</text>
+<text x="1462" y="470" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="1268" y="485">asset_id</text>
+<text x="1462" y="485" text-anchor="end" fill="#5b6472" font-size="10">FK UQ</text>
+<text x="1268" y="500">action_type</text>
+<text x="1462" y="500" text-anchor="end" fill="#5b6472" font-size="10">UQ</text>
+<text x="1268" y="515">effective_at</text>
+<text x="1462" y="515" text-anchor="end" fill="#5b6472" font-size="10">UQ</text>
+<rect x="1260" y="551" width="210" height="75" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="1260" y="551" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="1268" y="566" font-weight="bold" font-size="12">news</text>
+<text x="1268" y="586">id</text>
+<text x="1462" y="586" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+<text x="1268" y="601">external_id</text>
+<text x="1462" y="601" text-anchor="end" fill="#5b6472" font-size="10">UQ</text>
+<text x="1268" y="616">source</text>
+<text x="1462" y="616" text-anchor="end" fill="#5b6472" font-size="10">UQ</text>
+<rect x="1260" y="652" width="210" height="60" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="1260" y="652" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="1268" y="667" font-weight="bold" font-size="12">news_asset</text>
+<text x="1268" y="687">asset_id</text>
+<text x="1462" y="687" text-anchor="end" fill="#5b6472" font-size="10">PK FK</text>
+<text x="1268" y="702">news_id</text>
+<text x="1462" y="702" text-anchor="end" fill="#5b6472" font-size="10">PK FK</text>
+<rect x="1260" y="738" width="210" height="45" rx="4" fill="#ffffff" stroke="#3d4450"/>
+<rect x="1260" y="738" width="210" height="22" rx="4" fill="#e8ebf8" stroke="#3d4450"/>
+<text x="1268" y="753" font-weight="bold" font-size="12">ingest_run</text>
+<text x="1268" y="773">id</text>
+<text x="1462" y="773" text-anchor="end" fill="#5b6472" font-size="10">PK</text>
+</svg>
