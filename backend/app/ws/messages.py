@@ -41,6 +41,15 @@ class FillMessage(_Message):
     reason: str | None
 
 
+class QuoteMessage(_Message):
+    """The newest price of a live asset, about once a second. open_24h gives the day's change."""
+    type: Literal["quote"] = "quote"
+    asset_id: int
+    price: Money
+    open_24h: Money
+    quoted_at: datetime
+
+
 class PeriodMessage(_Message):
     type: Literal["period"] = "period"
     period_no: int
@@ -69,7 +78,7 @@ class DecisionMessage(_Message):
 
 
 ServerMessage = Annotated[
-    Union[ClockMessage, BarMessage, NewsMessage, FillMessage, PeriodMessage, AdjustmentMessage, DecisionMessage],
+    Union[ClockMessage, BarMessage, NewsMessage, QuoteMessage, FillMessage, PeriodMessage, AdjustmentMessage, DecisionMessage],
     Field(discriminator="type"),
 ]
 server_message_adapter: TypeAdapter = TypeAdapter(ServerMessage)

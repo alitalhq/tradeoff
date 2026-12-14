@@ -238,3 +238,17 @@ def login_headers(db, user_id: int) -> dict[str, str]:
 
     token = create_session(db, user_id)
     return {"Cookie": f"{COOKIE_NAME}={token}"}
+
+
+def seed_crypto(db) -> dict[str, int]:
+    """The coins migration 013 seeds (test cleanup truncates sectors, taking them away); symbol -> id."""
+    db.execute("INSERT INTO sector (name) VALUES ('Crypto') ON CONFLICT (name) DO NOTHING")
+    db.execute(
+        "INSERT INTO asset (symbol, name, sector_id, exchange_id) "
+        "SELECT v.symbol, v.name, (SELECT id FROM sector WHERE name = 'Crypto'), "
+        "       (SELECT id FROM exchange WHERE code = 'BINANCE') "
+        "FROM (VALUES ('BTC', 'Bitcoin'), ('ETH', 'Ethereum')) AS v (symbol, name) "
+        "ON CONFLICT (symbol) DO NOTHING")
+    return {r["symbol"]: r["id"] for r in db.execute(
+        "SELECT a.symbol, a.id FROM asset a JOIN exchange e ON e.id = a.exchange_id WHERE e.code = 'BINANCE'"
+    ).fetchall()}

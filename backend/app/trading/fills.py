@@ -1,4 +1,9 @@
-"""Fill pending orders from the first bar that opens after the order was placed."""
+"""Fill pending orders at the first price seen after the order was placed.
+
+Replay sessions (and live sessions without a quote) use the open of the first bar that starts after
+the order. Live sessions use the newest quote, once it is from after the order: a price the user
+could not have known when clicking.
+"""
 
 from dataclasses import dataclass
 from decimal import Decimal
@@ -36,6 +41,20 @@ LIMIT 1
 """
 
 
+# The quote is a single row per asset; it counts only if it arrived after the order and by the clock.
+QUOTE_SQL = """
+SELECT q.quoted_at AS bar_start, q.price
+FROM sim_session s
+JOIN live_quote q ON q.asset_id = %(asset_id)s
+WHERE s.id = %(session_id)s AND s.mode = 'live'
+  AND q.quoted_at >= %(placed_at)s
+  AND q.quoted_at <= s.sim_time
+  AND (%(order_type)s = 'market'
+       OR (%(side)s = 'buy' AND q.price <= %(limit_price)s)
+       OR (%(side)s = 'sell' AND q.price >= %(limit_price)s))
+"""
+
+
 @dataclass(frozen=True)
 class FillResult:
     order_id: int
@@ -48,10 +67,11 @@ class FillResult:
 def fill_pending_orders(conn: psycopg.Connection, session_id: int) -> list[FillResult]:
     results: list[FillResult] = []
     for order in conn.execute(PENDING_ORDERS_SQL, (session_id,)).fetchall():
-        bar = conn.execute(NEXT_BAR_SQL, {
+        params = {
             "order_type": order["order_type"], "side": order["side"], "limit_price": order["limit_price"],
             "asset_id": order["asset_id"], "session_id": session_id, "placed_at": order["placed_at_sim"],
-        }).fetchone()
+        }
+        bar = conn.execute(QUOTE_SQL, params).fetchone() or conn.execute(NEXT_BAR_SQL, params).fetchone()
         if bar is None:
             continue
         reason = _try_fill(conn, order["id"], bar["price"], order["quantity"], bar["bar_start"])

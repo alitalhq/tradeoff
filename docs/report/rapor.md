@@ -13,16 +13,21 @@
 
 ## 1 Projenin amacı
 
-Tradeoff, gerçek para kullanmadan hisse alım satımı yapılan bir işlem simülasyonudur. Kullanıcı
-geçmişteki bir tarih aralığını seçer ve o günleri çubuk çubuk yeniden yaşar; fiyatlar, haberler ve
-şirket olayları yalnızca oturum saatine kadar görünür. Bir kararın iyi olup olmadığı, kararın
-verildiği anda bilinenlerle değerlendirilir. Aynı veritabanı üzerinde üç kullanım biçimi vardır:
+Tradeoff, gerçek para kullanmadan alım satım yapılan bir işlem simülasyonudur. Kullanıcı hesap
+açtığında ona sanal para verilir; amaç bu parayı canlı piyasada alıp satarak katlamaktır. Fiyatlar,
+haberler ve şirket olayları yalnızca oturum saatine kadar görünür; bir kararın iyi olup olmadığı,
+kararın verildiği anda bilinenlerle değerlendirilir. Aynı veritabanı üzerinde dört kullanım biçimi
+vardır:
 
-- **Zaman Makinesi:** geçmişe dönük oturum. Oturum saati yalnızca ileri gider; emir oturum saatinde
+- **Canlı hesap (ana ekran):** her kullanıcıya ilk girişte 10.000 dolarlık bir hesap açılır.
+  Binance'in herkese açık piyasa verisiyle altı kripto parada (BTC, ETH, SOL, BNB, XRP, AVAX)
+  saniyelik fiyatlarla işlem yapılır; emir, verildikten sonra gelen ilk canlı fiyattan, genellikle
+  bir saniye içinde gerçekleşir. Sıralama sayfası herkesin hesap değerini gösterir. Kullanıcı
+  isterse hesabını kapatıp yeniden başlayabilir.
+- **Zaman Makinesi (pratik):** geçmişe dönük oturum. Oturum saati yalnızca ileri gider; emir oturum saatinde
   verilir, bir sonraki çubuğun açılış fiyatından gerçekleşir. İsteğe bağlı dönemlik alış, satış ve emir
   sayısı limitleri kontrolsüz işlem yapılmasını engeller.
-- **Canlı mod:** Alpaca'nın gerçek zamanlı dakikalık çubukları ve haberleriyle kâğıt üzerinde işlem.
-- **Arena:** kullanıcıların kendi API anahtarlarıyla tanımladığı yapay zekâ ajanları aynı geçmiş
+- **Arena (pratik):** kullanıcıların kendi API anahtarlarıyla tanımladığı yapay zekâ ajanları aynı geçmiş
   dönemde, aynı parayla ve aynı turlarda yarışır. İnsan kullanıcı da yarışmaya katılabilir.
 
 İşlemler kapandıkça sistem bir **karne** üretir: her kapanan işlem kurallarla değerlendirilir
@@ -38,14 +43,14 @@ sorgu sonuçları depodaki SQL dosyalarının (`docs/report/sql/`) gerçek çık
 
 | Katman | Teknoloji | Görevi |
 |---|---|---|
-| Veritabanı | PostgreSQL 16 | Şema, kısıtlar, 18 tetikleyici, zamana bağlı okuma fonksiyonları, görünümler |
-| Sunucu | Python 3.12, FastAPI, psycopg 3 | REST API, WebSocket, oturum saati motoru, ajan turları, veri yükleme |
-| İstemci | React 19, TypeScript, TanStack Query | Zaman Makinesi, Canlı, Arena ve Portföy ekranları |
+| Veritabanı | PostgreSQL 16 | Şema, kısıtlar, 19 tetikleyici, zamana bağlı okuma fonksiyonları, görünümler |
+| Sunucu | Python 3.12, FastAPI, psycopg 3 | REST API, WebSocket, oturum saati motoru, canlı fiyat akışı, ajan turları, veri yükleme |
+| İstemci | React 19, TypeScript, TanStack Query | Alım satım, sıralama, Zaman Makinesi, Arena ve karne ekranları |
 | Yayın | Docker Compose, Caddy | HTTPS, statik dosyalar, `/api` ve `/ws` yönlendirmesi, yedekleme |
 
 Sunucu ORM kullanmaz; bütün sorgular açık SQL'dir ve iş kurallarının mümkün olanı veritabanında
 durur. Böylece bir kural API'yi atlayan bir yazma işleminde de geçerlidir. Şema numaralı
-migration dosyalarıyla (`db/migrations/000…012`) kurulur; uygulanan dosyalar `schema_migration`
+migration dosyalarıyla (`db/migrations/000…013`) kurulur; uygulanan dosyalar `schema_migration`
 tablosunda izlenir.
 
 Bir oturumun saati ilerlediğinde sunucu sırasıyla: bekleyen emirleri yeni çubuğun açılışından
@@ -55,7 +60,14 @@ gerçekleşme, dönem mesajları).
 
 ## 3 Veri kaynakları ve yükleme
 
-Piyasa verisi iki yoldan gelir:
+Piyasa verisi üç yoldan gelir:
+
+- **Binance canlı verisi (kripto):** anahtar gerektirmeyen herkese açık uç noktalar. Sunucu açılırken
+  her coin için son yaklaşık 16 saatin dakikalık çubuklarını REST ile yükler, ardından tek bir
+  WebSocket bağlantısıyla iki akışı dinler: saniyede bir gelen fiyat (`miniTicker`) `live_quote`
+  tablosuna, kapanan her dakika (`kline_1m`) `price_bar` tablosuna yazılır. Bağlantı koparsa artan
+  bekleme süresiyle yeniden bağlanır ve aradaki boşluğu yine REST ile doldurur. Hacim dolar cinsinden
+  tam sayı olarak saklanır, çünkü `price_bar.volume` bir tam sayı sütunudur.
 
 - **Alpaca Market Data:** hisse listesi, günlük/saatlik/dakikalık çubuklar, Benzinga haberleri,
   bölünme ve temettüler. `python -m app.ingest assets | bars | news | actions` komutlarıyla yüklenir.
@@ -80,11 +92,11 @@ Diyagram migration'lar uygulanmış veritabanının kataloğundan (`pg_constrain
 (`docs/report/er_diagram.py`); her kutuda tablonun anahtar sütunları, oklarda yabancı anahtarlar
 vardır. PK birincil anahtarı, FK yabancı anahtarı, UQ benzersizlik kısıtını gösterir.
 
-![Tradeoff ER diyagramı: 31 uygulama tablosu ve 46 yabancı anahtar](er.svg){.genis}
+![Tradeoff ER diyagramı: 32 uygulama tablosu ve 47 yabancı anahtar](er.svg){.genis}
 
 ### 4.2 Tablolar
 
-Şemada 31 uygulama tablosu vardır (`schema_migration` teknik takip tablosu ve `price_bar`'ın yıllara
+Şemada 32 uygulama tablosu vardır (`schema_migration` teknik takip tablosu ve `price_bar`'ın yıllara
 göre fiziksel bölümleri hariç).
 
 | Alan | Tablo | Tuttuğu bilgi |
@@ -95,10 +107,11 @@ göre fiziksel bölümleri hariç).
 | Model | `llm_provider`, `llm_model` | Sağlayıcılar ve modeller, modelin bilgi kesim tarihi |
 | Piyasa | `sector`, `exchange`, `asset` | Hisse ve tanım tabloları |
 | | `price_bar` | OHLCV çubuğu; PK `(asset_id, timeframe, bar_start)`, yıllara göre bölümlenmiş |
+| | `live_quote` | Coin başına en son canlı fiyat, 24 saat önceki fiyat ve fiyatın geldiği an |
 | | `corporate_action` | Bölünme (`ratio`) veya temettü (`amount`) |
 | | `news`, `news_asset` | Haber ve haberin ilgili olduğu hisseler (çoktan çoğa) |
 | | `ingest_run` | Veri yükleme günlüğü |
-| Oturum | `sim_session` | Canlı veya geçmişe dönük oturum, oturum saati `sim_time`, durum |
+| Oturum | `sim_session` | Canlı veya geçmişe dönük oturum, oturum saati `sim_time`, durum; `is_main` kullanıcının ana hesabı |
 | | `session_asset` | Oturumun işlem yapılabilen hisseleri (boşsa hepsi) |
 | | `trading_period`, `period_limit` | Oturumun dönemleri ve portföyün dönemlik limitleri |
 | İşlem | `portfolio` | İnsan veya ajan portföyü, nakit |
@@ -113,7 +126,7 @@ göre fiziksel bölümleri hariç).
 | | `report_comment` | Karne için dil modelinin yorumu, yazıldığı oturum saati |
 
 Ara rapordan sonra eklenen tablolar: `session_asset`, `corporate_action_applied`,
-`competitor_equity`, `user_session`, `ingest_run` ve `report_comment`.
+`competitor_equity`, `user_session`, `ingest_run`, `report_comment` ve `live_quote`.
 
 ### 4.3 Görünümler ve fonksiyonlar
 
@@ -121,7 +134,8 @@ Ara rapordan sonra eklenen tablolar: `session_asset`, `corporate_action_applied`
 |---|---|---|
 | `position` | görünüm | Gerçekleşmelerden ve bölünmelerden portföy-hisse başına net miktar ve ortalama maliyet |
 | `competition_standing` | görünüm | Yarışmacının son değeri, getirisi, en büyük düşüşü, işlem sayısı |
-| `bars_as_of`, `news_as_of`, `latest_price_as_of` | fonksiyon | Oturum saatine kadar kapanmış çubuklar, yayımlanmış haberler, son fiyat |
+| `account_leaderboard` | görünüm | Açık ana hesapların nakit + coinlerin güncel değeri; sıralama sayfası |
+| `bars_as_of`, `news_as_of`, `latest_price_as_of` | fonksiyon | Oturum saatine kadar kapanmış çubuklar, yayımlanmış haberler, son fiyat (canlı oturumda saatin ulaştığı son canlı fiyat) |
 | `period_limit_for` | fonksiyon | Bir anda geçerli dönem limiti |
 | `apply_corporate_actions` | fonksiyon | Saat ilerlerken bölünme ve temettüleri portföylere uygular |
 | `portfolio_equity_curve` | fonksiyon | Portföy değerinin oturum boyunca seyri |
@@ -217,8 +231,8 @@ kuralı ayrıştırmadan sonra tek bir tablonun anahtarı olarak ifade edilemez.
 
 ## 6 Tetikleyiciler ve kısıtlar
 
-Veri bütünlüğünü sağlayan kuralların çoğu veritabanındadır: 45 `CHECK` kısıtı, birincil ve yabancı
-anahtarlar, benzersizlik kısıtları ve 18 tetikleyici. `docs/report/sql/02_sample_queries.sql`
+Veri bütünlüğünü sağlayan kuralların çoğu veritabanındadır: 43 `CHECK` kısıtı, birincil ve yabancı
+anahtarlar, benzersizlik kısıtları ve 19 tetikleyici. `docs/report/sql/02_sample_queries.sql`
 her kural için hatalı bir yazma dener ve aldığı hatayı gösterir; beklenen hata oluşmazsa script
 durur. Aşağıdaki tablo bu scriptin çıktısıdır:
 
@@ -275,6 +289,19 @@ bilgiyi görmesidir. Bunu tek bir yerde değil, katmanlar hâlinde engelliyoruz:
    `contaminated` olarak işaretlenir ve sıralamada gösterilir.
 6. **Karne yorumu da aynı kurala tabidir.** `report_comment.as_of_sim` oturum saatine eşit olmalıdır
    (`comment_time_mismatch`); yorum yazılırken saat ilerlerse yorum kaydedilmez.
+7. **Canlı hesapta da aynı ilke.** Canlı oturumun saati gerçek saati izler; emir verilirken saat
+   "şimdi"ye getirilir. Emir, damgasından **sonra** gelen ilk canlı fiyattan (`live_quote.quoted_at
+   >= placed_at_sim`) gerçekleşir; tıklamadan önce görülmüş bir fiyattan işlem yapılamaz.
+   `live_quote` tablosundaki `trg_live_quote_forward` tetikleyicisi geç gelen eski bir fiyatın yenisinin
+   üzerine yazılmasını engeller. Grafiğe yalnızca kapanmış dakikalar gönderilir; oluşmakta olan son
+   mumu tarayıcı, zaten aldığı canlı fiyatlardan kendisi çizer.
+
+Canlı hesabın kendi kuralları da şemadadır: `sim_session_main_is_live` kısıtı ana hesabın yalnızca
+canlı bir oturum olabileceğini söyler; kısmi benzersiz indeks
+`sim_session_one_open_main ON sim_session (owner_user_id) WHERE is_main AND status <> 'finished'`
+kullanıcı başına tek bir açık hesap bırakır. "Baştan başla" eski hesabı kapatır (kayıt olarak kalır)
+ve yenisini açar; iki sekme aynı anda hesap açmaya çalışırsa ikincisi bu indekse takılır ve sunucu
+var olan hesabı döndürür.
 
 ## 8 Örnek sorgular
 
@@ -365,7 +392,9 @@ Scriptlerin tam çıktısı `docs/report/output/` klasöründedir.
 
 ## 9 Uygulama ekranları
 
-Ekran görüntüleri demo piyasasıyla çalışan uygulamadan alınmıştır.
+Ana ekran Binance'in canlı verisiyle, diğerleri demo piyasasıyla çalışan uygulamadan alınmıştır.
+
+![Ana ekran: hesabın toplam değeri ve parayı katlama hedefi, canlı fiyatlı coin listesi, son mumu her fiyatla güncellenen dakikalık grafik, dolar tutarıyla alım satım kutusu, eldeki coinler ve son işlemler.](img/trade.png)
 
 ![Zaman Makinesi: oturum denetimleri, alım (▲) ve satım (▼) işaretli mum grafik, emir formu, emirler, pozisyonlar ve oturum saatine kadarki haberler. Üst çubukta oturum saati ve dönem ilerlemesi.](img/time-machine.png)
 
@@ -373,14 +402,13 @@ Ekran görüntüleri demo piyasasıyla çalışan uygulamadan alınmıştır.
 
 ![Arena'da bir yarışma: anonim yarışma, sıralama ve insan katılımcının işlem masası.](img/competition.png)
 
-![Canlı mod: Alpaca anahtarları tanımlı değilken kullanıcıya ne yapması gerektiği gösterilir.](img/live.png)
 
 ## 10 Test ve doğrulama
 
 | Kapsam | Araç | Sayı |
 |---|---|---|
-| Sunucu ve veritabanı | pytest, gerçek PostgreSQL | 349 test |
-| İstemci | Vitest, Testing Library | 77 test |
+| Sunucu ve veritabanı | pytest, gerçek PostgreSQL | 368 test |
+| İstemci | Vitest, Testing Library | 90 test |
 | Rapor scriptleri | pytest (`tests/test_report_sql.py`) | 4 test |
 
 - Sunucu testleri sahte veritabanı kullanmaz: her çalıştırmada test veritabanı sıfırdan kurulur ve
@@ -414,7 +442,9 @@ ajan kararlarının saklanan kanıtı, API'yi atlayan bir yazma işleminde de ge
 çalışması, açıklama bilgisinin kendi tablosuna taşındığı BCNF bir şema verdi; bilerek bıraktığımız
 tekrarları ve BCNF ayrıştırmasının kaybettirdiği kuralı tetikleyicilerle koruduk.
 
-Sınırlar: Alpaca entegrasyonu belgelenen API'ye göre yazılmış ve sahte cevaplarla test edilmiştir,
-gerçek anahtarlarla denenmemiştir. Yapay zekâ ajanları ve karne yorumu kullanıcının kendi API
+Sınırlar: Binance akışı gerçek veriyle denenmiştir; fiyatlar dört ondalıkla saklandığı için birkaç
+sentin altındaki coinler listeye alınmamıştır. Hisse senetleri için Alpaca entegrasyonu (veri
+yükleme ve canlı akış) belgelenen API'ye göre yazılmış ve sahte cevaplarla test edilmiştir, gerçek
+anahtarlarla denenmemiştir. Yapay zekâ ajanları ve karne yorumu kullanıcının kendi API
 anahtarını gerektirir. Üretim yapısı yerelde denenmiş, gerçek bir alan adıyla sertifika alımı
 denenmemiştir.

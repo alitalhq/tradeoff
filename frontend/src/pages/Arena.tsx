@@ -6,7 +6,7 @@ import {
   useDeleteCredential, useModels, useSaveCredential,
 } from "../api/arena";
 import { describeError } from "../api/errors";
-import { useAssets } from "../api/hooks";
+import { useStocks } from "../api/hooks";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
@@ -30,7 +30,7 @@ const PROVIDERS = ["Anthropic", "OpenAI", "Google"];
 const STATUS_TONE = { created: "accent", running: "gain", paused: "neutral", finished: "neutral", awaiting_limits: "loss" } as const;
 
 function NewCompetitionModal({ onClose }: { onClose: () => void }) {
-  const assets = useAssets();
+  const assets = useStocks();
   const create = useCreateCompetition();
   const navigate = useNavigate();
   const [form, setForm] = useState({ start: "2025-01-02", end: "2025-03-31", timeframe: "1d", cash: "10000", interval: "24" });

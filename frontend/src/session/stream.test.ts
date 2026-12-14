@@ -68,3 +68,28 @@ describe("applyMessage", () => {
     expect(client.getQueryState(queryKeys.portfolio(7))?.isInvalidated).toBe(true);
   });
 });
+
+describe("quote messages", () => {
+  const quotes = () => [
+    { asset_id: 1, symbol: "BTC", name: "Bitcoin", price: "100.0000", open_24h: "90.0000", quoted_at: "2026-12-14T15:00:01Z" },
+    { asset_id: 2, symbol: "ETH", name: "Ethereum", price: null, open_24h: null, quoted_at: null },
+  ];
+
+  test("update that coin's price and leave the others", () => {
+    const client = new QueryClient();
+    client.setQueryData(queryKeys.quotes, quotes());
+    applyMessage(client, 7, { type: "quote", asset_id: 2, price: "5.0000", open_24h: "4.0000",
+      quoted_at: "2026-12-14T15:00:02Z" } as never);
+    const [btc, eth] = client.getQueryData<ReturnType<typeof quotes>>(queryKeys.quotes)!;
+    expect(btc.price).toBe("100.0000");
+    expect(eth).toMatchObject({ price: "5.0000", open_24h: "4.0000" });
+  });
+
+  test("never replace a newer price with an older one", () => {
+    const client = new QueryClient();
+    client.setQueryData(queryKeys.quotes, quotes());
+    applyMessage(client, 7, { type: "quote", asset_id: 1, price: "99.0000", open_24h: "90.0000",
+      quoted_at: "2026-12-14T15:00:00Z" } as never);
+    expect(client.getQueryData<ReturnType<typeof quotes>>(queryKeys.quotes)![0].price).toBe("100.0000");
+  });
+});

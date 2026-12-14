@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { useAssets, useSession } from "../api/hooks";
+import { useAssets, useSession, useStocks } from "../api/hooks";
 import { QueryView } from "../components/ui/States";
 import { ChartPanel } from "./ChartPanel";
 import { NewsPanel } from "./NewsPanel";
@@ -14,13 +14,14 @@ export function Workspace({ sessionId, controls }: {
 }) {
   const session = useSession(sessionId);
   const assets = useAssets();
+  const stocks = useStocks();
   const [assetId, setAssetId] = useState<number | null>(null);
 
   return (
     <QueryView query={session}>
       {(s) => {
         const all = assets.data ?? [];
-        const universe = s.asset_ids.length ? all.filter((a) => s.asset_ids.includes(a.id)) : all;
+        const universe = s.asset_ids.length ? all.filter((a) => s.asset_ids.includes(a.id)) : (stocks.data ?? []);
         const selected = assetId ?? universe[0]?.id ?? null;
         return (
           <div className="flex flex-col gap-4">

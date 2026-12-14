@@ -20,7 +20,7 @@ describe("AppLayout", () => {
   test("layout shows all nav items", () => {
     renderAt("/");
     const nav = screen.getByRole("navigation", { name: "Main" });
-    for (const label of ["Live", "Time Machine", "Arena", "Portfolio"]) {
+    for (const label of ["Trade", "Leaderboard", "Time Machine", "AI Arena", "Report card"]) {
       expect(within(nav).getByRole("link", { name: label })).toBeInTheDocument();
     }
   });
@@ -28,7 +28,7 @@ describe("AppLayout", () => {
   test("current section is marked for assistive tech", () => {
     renderAt("/arena");
     const nav = screen.getByRole("navigation", { name: "Main" });
-    expect(within(nav).getByRole("link", { name: "Arena" })).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: "AI Arena" })).toHaveAttribute("aria-current", "page");
   });
 
   test("unknown route shows NotFound", () => {

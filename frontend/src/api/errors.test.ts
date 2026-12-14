@@ -10,7 +10,7 @@ describe("ApiError", () => {
 
   test("describes known reasons in plain words", () => {
     expect(describeError(ApiError.from(409, { detail: { reason: "insufficient_position" } }))).toBe(
-      "You don't hold enough shares to sell that many.",
+      "You don't hold enough to sell that many.",
     );
   });
 

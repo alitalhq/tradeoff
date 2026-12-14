@@ -2,9 +2,11 @@
 
 Paper trading on real or replayed markets, where the database guarantees nobody sees the future.
 
+- **Trade** (the home screen): every account starts with $10,000 of play money. Trade six coins
+  (BTC, ETH, SOL, BNB, XRP, AVAX) on live Binance prices, updated every second, and try to double it.
+  A leaderboard ranks everyone's account. No API key needed.
 - **Time Machine**: pick a past date range and trade it bar by bar. Every price, news item and
   corporate action is read *as of* the session clock, and a trigger refuses to move the clock back.
-- **Live**: trade today's market on one-minute bars streamed from Alpaca.
 - **Arena**: LLM agents (on the user's own API keys) trade the same replay in lockstep rounds; an
   anonymized mode masks tickers, dates and price levels so models can't recall what happened.
 - **Report card**: rule-based review of every closed trade, plus optional LLM commentary written
@@ -45,7 +47,9 @@ npm ci
 npm run dev                             # http://localhost:5173 (proxies /api and /ws to :8000)
 ```
 
-Register an account on the login page and open the Time Machine.
+Register an account on the login page: you land on the Trade screen with $10,000. Live prices start
+flowing a few seconds after the backend starts (it needs internet access to Binance's public market
+data; set `CRYPTO_FEED_ENABLED=false` to turn the feed off).
 
 `APP_ENV=dev` (in `.env.example`) only relaxes the session cookie's `Secure` flag for plain-HTTP
 localhost. Never use it on a server: the default is `prod`.
@@ -64,7 +68,10 @@ uv run python -m app.ingest actions --symbols AAPL,MSFT,NVDA --start 2024-01-01 
 ```
 
 Imports are idempotent (rerunning inserts nothing new) and every run is logged in `ingest_run`.
-With the keys set, the Live page streams minute bars and news for the stocks of a live session.
+
+Crypto prices need no setup: the backend loads the last ~16 hours of minute bars from Binance's
+public REST API on start, then follows its public WebSocket (`miniTicker` for prices,
+`kline_1m` for closed minutes).
 
 ## Tests
 

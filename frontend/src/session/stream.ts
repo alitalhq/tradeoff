@@ -45,6 +45,16 @@ export function applyMessage(client: QueryClient, sessionId: number, message: Se
       }
       break;
     }
+    case "quote": {
+      client.setQueryData<Schemas["QuoteOut"][]>(queryKeys.quotes, (quotes) =>
+        quotes?.map((q) =>
+          q.asset_id === message.asset_id && (!q.quoted_at || q.quoted_at <= message.quoted_at)
+            ? { ...q, price: message.price, open_24h: message.open_24h, quoted_at: message.quoted_at }
+            : q,
+        ),
+      );
+      break;
+    }
     case "news": {
       // The message doesn't say which stocks it mentions: extend the unfiltered feed, refetch the rest.
       const item = message.item as NewsItem;

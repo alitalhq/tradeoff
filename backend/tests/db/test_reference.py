@@ -72,4 +72,4 @@ def test_seeded_providers_and_exchanges(db):
     names = {r["name"] for r in db.execute("SELECT name FROM llm_provider").fetchall()}
     assert names == {"Anthropic", "OpenAI", "Google"}
     codes = {r["code"] for r in db.execute("SELECT code FROM exchange").fetchall()}
-    assert codes == {"NASDAQ", "NYSE"}
+    assert codes == {"NASDAQ", "NYSE", "BINANCE"}
