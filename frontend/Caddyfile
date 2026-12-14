@@ -1,0 +1,29 @@
+# $DOMAIN is a public host name (certificates from Let's Encrypt) or "localhost" (local CA, for a
+# trial run of the production stack on your own machine).
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Caddy forwards the client's Host header unchanged, which the backend's origin check needs.
+	@backend path /api/* /ws/* /health
+	handle @backend {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		root * /srv
+		# Hashed build assets never change; the HTML must always be revalidated.
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		header /index.html Cache-Control "no-cache"
+		# Deep links such as /arena/3 are routes of the SPA.
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		X-Frame-Options "DENY"
+	}
+}
