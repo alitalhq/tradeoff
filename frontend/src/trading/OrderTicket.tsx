@@ -5,7 +5,6 @@ import { useBars, usePlaceOrder, usePortfolio } from "../api/hooks";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { Field } from "../components/ui/Field";
-import { Select } from "../components/ui/Select";
 import { useToast } from "../components/ui/Toast";
 import { formatMoney, formatQuantity } from "../lib/format";
 
@@ -17,11 +16,39 @@ const QTY = /^\d+(\.\d{1,4})?$/;
 const PRICE = /^\d+(\.\d{1,4})?$/;
 
 /** Buy or sell one session stock. Orders fill at the open of the first bar that starts after them. */
-export function OrderTicket({ session, assets, assetId, onAssetChange }: {
+/** Two-option switch, used for buy/sell and market/limit. */
+function Toggle<T extends string>({ label, value, options, onChange, tone }: {
+  label: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (value: T) => void;
+  tone?: (value: T) => string;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="grid grid-cols-2 gap-1 rounded-md bg-paper p-1">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={`min-h-9 cursor-pointer rounded text-sm font-medium ${
+            value === o.value ? (tone?.(o.value) ?? "bg-raised text-ink shadow-sm") : "text-muted hover:text-ink"
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** The stock is the one shown on the chart; the ticket only says what to do with it. */
+export function OrderTicket({ session, assets, assetId }: {
   session: Session;
   assets: Asset[];
   assetId: number | null;
-  onAssetChange: (id: number) => void;
 }) {
   const [side, setSide] = useState<Side>("buy");
   const [type, setType] = useState<"market" | "limit">("market");
@@ -62,39 +89,26 @@ export function OrderTicket({ session, assets, assetId, onAssetChange }: {
   };
 
   return (
-    <Card title="Order ticket">
+    <Card title={asset ? `Trade ${asset.symbol}` : "Trade"}>
       <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
-        <Select
-          label="Stock"
-          value={assetId ?? ""}
-          onChange={(e) => onAssetChange(Number(e.target.value))}
-          options={assets.map((a) => ({ value: String(a.id), label: `${a.symbol} — ${a.name}` }))}
+        <Toggle
+          label="Side"
+          value={side}
+          onChange={setSide}
+          options={[{ value: "buy", label: "Buy" }, { value: "sell", label: "Sell" }]}
+          tone={(s) => (s === "buy" ? "bg-gain text-white" : "bg-loss text-white")}
         />
-        <div role="radiogroup" aria-label="Side" className="grid grid-cols-2 gap-1 rounded-md bg-paper p-1">
-          {(["buy", "sell"] as const).map((s) => (
-            <button
-              key={s}
-              type="button"
-              role="radio"
-              aria-checked={side === s}
-              onClick={() => setSide(s)}
-              className={`min-h-9 cursor-pointer rounded text-sm font-medium capitalize ${
-                side === s ? (s === "buy" ? "bg-gain text-white" : "bg-loss text-white") : "text-muted hover:text-ink"
-              }`}
-            >
-              {s}
-            </button>
-          ))}
+        <div className="flex flex-col gap-1">
+          <Toggle
+            label="Order type"
+            value={type}
+            onChange={setType}
+            options={[{ value: "market", label: "Market" }, { value: "limit", label: "Limit" }]}
+          />
+          <p className="text-xs text-muted">
+            {type === "market" ? "Fills at the next bar's open." : "Fills only at your price or better."}
+          </p>
         </div>
-        <Select
-          label="Order type"
-          value={type}
-          onChange={(e) => setType(e.target.value as "market" | "limit")}
-          options={[
-            { value: "market", label: "Market — next bar's open" },
-            { value: "limit", label: "Limit — only at this price or better" },
-          ]}
-        />
         <Field
           label="Quantity"
           inputMode="decimal"

@@ -10,10 +10,10 @@ import { applyMessage } from "../session/stream";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV = [
-  { to: "/live", label: "Live", icon: Radio },
   { to: "/replay", label: "Time Machine", icon: History },
-  { to: "/arena", label: "Arena", icon: Swords },
   { to: "/portfolio", label: "Portfolio", icon: BriefcaseBusiness },
+  { to: "/arena", label: "Arena", icon: Swords },
+  { to: "/live", label: "Live", icon: Radio },
 ];
 
 /** The one socket for the active session: every pushed message is folded into the query cache. */

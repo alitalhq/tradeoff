@@ -29,6 +29,7 @@ function Standings({ competition, onPick, picked }: {
   picked: number | null;
 }) {
   const standings = useStandings(competition.id);
+  const meId = useMe().data?.id;
   return (
     <Card title="Standings">
       <QueryView query={standings} isEmpty={(s) => s.length === 0}
@@ -47,9 +48,9 @@ function Standings({ competition, onPick, picked }: {
                       className={`cursor-pointer text-left hover:text-accent ${picked === r.competitor_id ? "font-semibold text-accent" : ""}`}>
                       {r.name}
                     </button>
-                  ) : <span>{r.name} <span className="text-xs text-muted">(human)</span></span>}
+                  ) : <span>{r.owner_user_id === meId ? "You" : "Human player"}</span>}
                   {r.disabled_at_sim && <Badge tone="loss">disabled</Badge>}
-                  {r.contaminated && <Badge tone="loss" >saw the future</Badge>}
+                  {r.contaminated && <Badge tone="loss">saw the future</Badge>}
                 </span>
               ) },
               { key: "equity", header: "Equity", numeric: true, render: (r) => formatMoney(r.equity) },
@@ -185,7 +186,7 @@ export function CompetitionPage() {
                 </div>
               </div>
               {c.status === "created" && <Card title="Join"><JoinForm competition={c} /></Card>}
-              <div className="grid gap-4 xl:grid-cols-2">
+              <div className={`grid gap-4 ${selected !== null ? "xl:grid-cols-2" : ""}`}>
                 <Standings competition={c} picked={selected} onPick={setPicked} />
                 {selected !== null && (
                   <DecisionLog competitionId={c.id} competitorId={selected}

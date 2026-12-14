@@ -25,6 +25,9 @@ interface PriceChartProps {
 
 const toSeconds = (iso: string) => Math.floor(Date.parse(iso) / 1000) as UTCTimestamp;
 
+/** Bars shown when the chart first gets data; older history stays a scroll away. */
+const INITIAL_BARS = 90;
+
 function cssVar(name: string, fallback: string): string {
   const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   return value || fallback;
@@ -36,6 +39,8 @@ export function PriceChart({ bars, markers = [], height = 360 }: PriceChartProps
   const chart = useRef<IChartApi | null>(null);
   const series = useRef<ISeriesApi<"Candlestick"> | null>(null);
   const markerApi = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
+  // Frame the data once; later bars must not undo the user's own zoom and scroll.
+  const framed = useRef(false);
 
   useEffect(() => {
     if (!container.current) return;
@@ -58,6 +63,7 @@ export function PriceChart({ bars, markers = [], height = 360 }: PriceChartProps
       chart.current = null;
       series.current = null;
       markerApi.current = null;
+      framed.current = false;
     };
   }, [height]);
 
@@ -80,7 +86,14 @@ export function PriceChart({ bars, markers = [], height = 360 }: PriceChartProps
         text: m.price,
       })),
     );
-    chart.current?.timeScale().fitContent();
+    if (!framed.current && bars.length > 0 && chart.current) {
+      framed.current = true;
+      if (bars.length > INITIAL_BARS) {
+        chart.current.timeScale().setVisibleLogicalRange({ from: bars.length - INITIAL_BARS, to: bars.length + 2 });
+      } else {
+        chart.current.timeScale().fitContent();
+      }
+    }
   }, [bars, markers]);
 
   return <div ref={container} className="w-full" style={{ height }} />;

@@ -9,7 +9,7 @@ vi.mock("lightweight-charts", () => ({
   createChart: () => ({
     addSeries: () => ({ setData: vi.fn() }),
     applyOptions: vi.fn(),
-    timeScale: () => ({ fitContent: vi.fn() }),
+    timeScale: () => ({ fitContent: vi.fn(), setVisibleLogicalRange: vi.fn() }),
     remove: vi.fn(),
   }),
   createSeriesMarkers: () => ({ setMarkers: vi.fn() }),

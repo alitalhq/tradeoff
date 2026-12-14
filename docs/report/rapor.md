@@ -380,7 +380,7 @@ Ekran görüntüleri demo piyasasıyla çalışan uygulamadan alınmıştır.
 | Kapsam | Araç | Sayı |
 |---|---|---|
 | Sunucu ve veritabanı | pytest, gerçek PostgreSQL | 349 test |
-| İstemci | Vitest, Testing Library | 73 test |
+| İstemci | Vitest, Testing Library | 77 test |
 | Rapor scriptleri | pytest (`tests/test_report_sql.py`) | 4 test |
 
 - Sunucu testleri sahte veritabanı kullanmaz: her çalıştırmada test veritabanı sıfırdan kurulur ve
