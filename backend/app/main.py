@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import agents, auth, competitions, credentials, market, orders, replay, sessions
+from app.api import agents, auth, competitions, credentials, market, orders, replay, reviews, sessions
 from app.auth.csrf import OriginCheckMiddleware
 from app.config import get_settings
 from app.db import connect
@@ -28,6 +28,7 @@ app.include_router(sessions.router, prefix="/api")
 app.include_router(orders.router, prefix="/api")
 app.include_router(market.router, prefix="/api")
 app.include_router(replay.router, prefix="/api")
+app.include_router(reviews.router, prefix="/api")
 app.include_router(credentials.router, prefix="/api")
 app.include_router(agents.router, prefix="/api")
 app.include_router(competitions.router, prefix="/api")

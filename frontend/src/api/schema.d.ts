@@ -351,6 +351,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sessions/{session_id}/equity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Equity */
+        get: operations["get_equity_api_sessions__session_id__equity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sessions/{session_id}/news": {
         parameters: {
             query?: never;
@@ -451,6 +468,57 @@ export interface paths {
         get: operations["get_portfolio_api_sessions__session_id__portfolio_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Report */
+        get: operations["get_report_api_sessions__session_id__report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/report/commentary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request Commentary */
+        post: operations["request_commentary_api_sessions__session_id__report_commentary_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/report/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refresh Report */
+        post: operations["refresh_report_api_sessions__session_id__report_refresh_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -587,6 +655,34 @@ export interface components {
             timeframe: string;
             /** Volume */
             volume: number;
+        };
+        /** CommentOut */
+        CommentOut: {
+            /**
+             * As Of Sim
+             * Format: date-time
+             */
+            as_of_sim: string;
+            /** Body */
+            body: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Model Code */
+            model_code: string;
+        };
+        /** CommentaryIn */
+        CommentaryIn: {
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language: "en" | "tr";
+            /** Model Id */
+            model_id: number;
         };
         /** CompetitionAssetOut */
         CompetitionAssetOut: {
@@ -745,6 +841,23 @@ export interface components {
              */
             sim_time: string;
         };
+        /** EquityPoint */
+        EquityPoint: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Equity */
+            equity: string;
+        };
+        /** FindingOut */
+        FindingOut: {
+            /** Code */
+            code: string;
+            /** Text */
+            text: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -891,6 +1004,63 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** ReportOut */
+        ReportOut: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /** Benchmark Pct */
+            benchmark_pct: string | null;
+            comment: components["schemas"]["CommentOut"] | null;
+            scorecard: components["schemas"]["Scorecard"];
+            /** Summary */
+            summary: components["schemas"]["FindingOut"][];
+            /** Trades */
+            trades: components["schemas"]["TradeReviewOut"][];
+        };
+        /** Scorecard */
+        Scorecard: {
+            /** Avg Loss */
+            avg_loss: string | null;
+            /** Avg Win */
+            avg_win: string | null;
+            /** Cash */
+            cash: string;
+            /** Closed Trades */
+            closed_trades: number;
+            /** Dividends */
+            dividends: string;
+            /** Equity */
+            equity: string;
+            /** Fees */
+            fees: string;
+            /** Initial Cash */
+            initial_cash: string;
+            /** Losses */
+            losses: number;
+            /** Market Value */
+            market_value: string;
+            /** Max Drawdown Pct */
+            max_drawdown_pct: string;
+            /** Orders Filled */
+            orders_filled: number;
+            /** Orders Placed */
+            orders_placed: number;
+            /** Orders Rejected */
+            orders_rejected: number;
+            /** Profit Factor */
+            profit_factor: string | null;
+            /** Realized Pnl */
+            realized_pnl: string;
+            /** Return Pct */
+            return_pct: string;
+            /** Win Rate Pct */
+            win_rate_pct: string | null;
+            /** Wins */
+            wins: number;
+        };
         /** SessionCreate */
         SessionCreate: {
             /** Asset Ids */
@@ -990,6 +1160,41 @@ export interface components {
             return_pct: string;
             /** Trade Count */
             trade_count: number;
+        };
+        /** TradeReviewOut */
+        TradeReviewOut: {
+            /** Asset Id */
+            asset_id: number;
+            /**
+             * Closed At
+             * Format: date-time
+             */
+            closed_at: string;
+            /** Comment */
+            comment: string | null;
+            /** Exit Price */
+            exit_price: string;
+            /** Findings */
+            findings: components["schemas"]["FindingOut"][];
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** News */
+            news: components["schemas"]["NewsItem"][];
+            /**
+             * Opened At
+             * Format: date-time
+             */
+            opened_at: string;
+            /** Pnl */
+            pnl: string;
+            /** Post Move Pct */
+            post_move_pct: string | null;
+            /** Quantity */
+            quantity: string;
+            /** Symbol */
+            symbol: string;
         };
         /** UserOut */
         UserOut: {
@@ -1753,6 +1958,37 @@ export interface operations {
             };
         };
     };
+    get_equity_api_sessions__session_id__equity_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquityPoint"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     session_news_api_sessions__session_id__news_get: {
         parameters: {
             query?: {
@@ -1988,6 +2224,124 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortfolioOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_report_api_sessions__session_id__report_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_commentary_api_sessions__session_id__report_commentary_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentaryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The model failed or replied badly */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    refresh_report_api_sessions__session_id__report_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
                 };
             };
             /** @description Validation Error */
