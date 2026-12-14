@@ -33,31 +33,30 @@ export function ChartPanel({ session, assets, assetId, onAssetChange }: {
   const asset = assets.find((a) => a.id === assetId);
 
   return (
-    <Card
-      title={asset ? `${asset.symbol} · ${asset.name}` : "Chart"}
-      actions={
-        assets.length > 1 && (
+    <Card>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        {assets.length > 1 ? (
           <Select
             label="Stock"
-            className="w-44 [&>label]:sr-only"
+            className="w-64 [&>label]:sr-only"
             value={assetId ?? ""}
             onChange={(e) => onAssetChange(Number(e.target.value))}
             options={assets.map((a) => ({ value: String(a.id), label: `${a.symbol} — ${a.name}` }))}
           />
-        )
-      }
-    >
-      {last && (
-        <p className="mb-2 flex items-baseline gap-3">
-          <span className="text-2xl font-semibold tabular-nums">{formatMoney(last.close)}</span>
-          {prev && (
-            <span className={`text-sm tabular-nums ${change > 0 ? "text-gain" : change < 0 ? "text-loss" : "text-muted"}`}>
-              {formatChange(change)}
-            </span>
-          )}
-          <span className="text-xs text-muted">last {session.bar_timeframe} close</span>
-        </p>
-      )}
+        ) : (
+          <h2 className="text-sm font-semibold">{asset ? `${asset.symbol} — ${asset.name}` : "Chart"}</h2>
+        )}
+        {last && (
+          <p className="flex items-baseline gap-2" title={`Last ${session.bar_timeframe} close`}>
+            <span className="text-2xl font-semibold tabular-nums">{formatMoney(last.close)}</span>
+            {prev && (
+              <span className={`text-sm tabular-nums ${change > 0 ? "text-gain" : change < 0 ? "text-loss" : "text-muted"}`}>
+                {formatChange(change)}
+              </span>
+            )}
+          </p>
+        )}
+      </div>
       {bars.isPending && assetId !== null ? (
         <Spinner />
       ) : bars.isError ? (

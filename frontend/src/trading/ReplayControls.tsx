@@ -1,4 +1,5 @@
 import { Pause, Play, SkipForward, SlidersHorizontal } from "lucide-react";
+import { Link } from "react-router";
 import { useState } from "react";
 import type { Schemas } from "../api/client";
 import { ApiError, describeError } from "../api/errors";
@@ -113,6 +114,16 @@ export function ReplayControls({ session }: { session: Session }) {
       setLimitsOpen(true);
     } else toast.show(describeError(error), "error");
   };
+
+  if (finished) {
+    return (
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-rule bg-raised px-3 py-2 text-sm">
+        <Badge tone={tone}>{label}</Badge>
+        <span className="text-muted">This session has reached its end date.</span>
+        <Link to="/portfolio" className="ml-auto font-medium text-accent hover:underline">See the report card →</Link>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-lg border border-rule bg-raised px-3 py-2">

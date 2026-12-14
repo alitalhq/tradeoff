@@ -165,7 +165,10 @@ function Agents() {
       </Card>
       <Card title="New agent">
         {usable.length === 0 ? (
-          <p className="text-sm">Save an API key first (API keys tab). Agents call their model with your key.</p>
+          <p className="text-sm">
+            <Link to="/arena?tab=keys" className="text-accent hover:underline">Save an API key</Link> first.
+            Agents call their model with your key.
+          </p>
         ) : (
           <form className="flex flex-col gap-3" onSubmit={submit}>
             <Field label="Name" value={form.name} maxLength={80} required onChange={(e) => setForm({ ...form, name: e.target.value })} />
@@ -221,7 +224,8 @@ function Keys() {
                 <Field label={`${p} API key`} className="min-w-56 flex-1 [&>label]:sr-only" type="password" autoComplete="off"
                   placeholder={current ? "Replace key" : "Paste key"} value={drafts[p] ?? ""}
                   onChange={(e) => setDrafts({ ...drafts, [p]: e.target.value })} />
-                <Button type="submit" size="md" busy={save.isPending && save.variables?.provider === p.toLowerCase()}>Save</Button>
+                <Button type="submit" size="md" disabled={!(drafts[p] ?? "").trim()}
+                  busy={save.isPending && save.variables?.provider === p.toLowerCase()}>Save</Button>
                 {current && (
                   <Button type="button" variant="quiet" onClick={() => remove.mutate(p.toLowerCase(), {
                     onError: (err) => toast.show(describeError(err), "error"),

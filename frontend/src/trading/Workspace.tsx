@@ -31,7 +31,7 @@ export function Workspace({ sessionId, controls }: {
                 <OrdersTable sessionId={s.id} assets={all} />
               </div>
               <div className="flex min-w-0 flex-col gap-4">
-                <OrderTicket session={s} assets={universe} assetId={selected} onAssetChange={setAssetId} />
+                {s.status !== "finished" && <OrderTicket session={s} assets={universe} assetId={selected} />}
                 <PositionsTable sessionId={s.id} />
                 <NewsPanel sessionId={s.id} />
               </div>

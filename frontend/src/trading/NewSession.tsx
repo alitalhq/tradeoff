@@ -13,11 +13,20 @@ type Session = Schemas["SessionOut"];
 const CASH = /^\d+(\.\d{1,2})?$/;
 const MAX_LIVE = 30;
 
+const NEW_YORK = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23",
+});
+
 /**
- * Calendar dates become instants before New York's market opens (05:00 UTC is midnight or 1 am there),
- * so the first step shows the first day's close and the end date's bar is still included.
+ * Calendar dates become midnight in New York (04:00 or 05:00 UTC, by daylight saving time), before the
+ * market opens, so the first step shows the first day's close and the end date's bar is still included.
  */
 export function dayStart(date: string): string {
+  for (const utcHour of ["04", "05"]) {
+    const instant = `${date}T${utcHour}:00:00Z`;
+    const parts = Object.fromEntries(NEW_YORK.formatToParts(new Date(instant)).map((p) => [p.type, p.value]));
+    if (`${parts.year}-${parts.month}-${parts.day}` === date && parts.hour === "00") return instant;
+  }
   return `${date}T05:00:00Z`;
 }
 

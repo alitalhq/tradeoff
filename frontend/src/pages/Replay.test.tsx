@@ -9,7 +9,7 @@ vi.mock("lightweight-charts", () => ({
   createChart: () => ({
     addSeries: () => ({ setData: vi.fn() }),
     applyOptions: vi.fn(),
-    timeScale: () => ({ fitContent: vi.fn() }),
+    timeScale: () => ({ fitContent: vi.fn(), setVisibleLogicalRange: vi.fn() }),
     remove: vi.fn(),
   }),
   createSeriesMarkers: () => ({ setMarkers: vi.fn() }),
@@ -56,14 +56,24 @@ describe("Time Machine", () => {
     renderApp("/replay");
     expect(await screen.findByText("Alfa beats estimates")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Play/ })).toBeEnabled();
-    expect(await screen.findByText("ALFA · Alfa Teknoloji")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Trade ALFA" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Stock" })).toHaveDisplayValue("ALFA — Alfa Teknoloji");
     expect(localStorage.getItem("tradeoff.activeSessionId")).toBe("7");
+  });
+
+  test("the ticket trades the stock picked on the chart", async () => {
+    fakeApi(workspaceRoutes());
+    renderApp("/replay");
+    await screen.findByRole("heading", { name: "Trade ALFA" });
+    const user = userEvent.setup();
+    await user.selectOptions(screen.getByRole("combobox", { name: "Stock" }), "2");
+    expect(screen.getByRole("heading", { name: "Trade BETA" })).toBeInTheDocument();
   });
 
   test("the ticket validates the quantity before sending", async () => {
     const spies = fakeApi(workspaceRoutes());
     renderApp("/replay");
-    await screen.findByText("ALFA · Alfa Teknoloji");
+    await screen.findByRole("heading", { name: "Trade ALFA" });
     const user = userEvent.setup();
     await user.type(screen.getByLabelText("Quantity"), "abc");
     await user.click(screen.getByRole("button", { name: "Place buy order" }));
@@ -77,9 +87,9 @@ describe("Time Machine", () => {
         limit_price: null, placed_at_sim: "2025-01-10T21:00:00Z", status: "pending", reject_reason: null },
     }));
     renderApp("/replay");
-    await screen.findByText("ALFA · Alfa Teknoloji");
+    await screen.findByRole("heading", { name: "Trade ALFA" });
     const user = userEvent.setup();
-    await user.click(screen.getByRole("radio", { name: "sell" }));
+    await user.click(screen.getByRole("radio", { name: "Sell" }));
     await user.type(screen.getByLabelText("Quantity"), "2.5");
     await user.click(screen.getByRole("button", { name: "Place sell order" }));
     await waitFor(() => expect(spies.POST).toHaveBeenCalledWith("/api/sessions/{session_id}/orders", {
