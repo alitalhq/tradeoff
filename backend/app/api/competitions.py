@@ -10,6 +10,7 @@ from pydantic import AwareDatetime, BaseModel, Field, model_validator
 from app.api import replay
 from app.api.deps import Conn
 from app.api.schemas import MAX_REPLAY_DAYS
+from app.arena.rounds import error_code
 from app.auth.deps import get_current_user
 from app.types import Money
 
@@ -260,15 +261,21 @@ def standings(*, competition_id: int, user_id: int = Depends(get_current_user), 
 @router.get("/{competition_id}/decisions", response_model=list[DecisionOut])
 def decisions(*, competition_id: int, competitor_id: int = Query(), user_id: int = Depends(get_current_user),
               conn: Conn):
-    _load(conn, competition_id, user_id)
-    own = conn.execute(
-        "SELECT 1 FROM competitor c JOIN portfolio p ON p.id = c.portfolio_id LEFT JOIN agent a ON a.id = c.agent_id "
-        "WHERE c.id = %s AND c.competition_id = %s AND coalesce(a.owner_user_id, p.user_id) = %s",
-        (competitor_id, competition_id, user_id)).fetchone()
-    if own is None:
+    comp = _load(conn, competition_id, user_id)
+    # While it runs, only the owner sees a competitor's reasoning; once finished, every member does.
+    row = conn.execute(
+        "SELECT coalesce(a.owner_user_id, p.user_id) = %s AS own FROM competitor c "
+        "JOIN portfolio p ON p.id = c.portfolio_id LEFT JOIN agent a ON a.id = c.agent_id "
+        "WHERE c.id = %s AND c.competition_id = %s", (user_id, competitor_id, competition_id)).fetchone()
+    if row is None or not (row["own"] or comp["status"] == "finished"):
         raise HTTPException(status_code=404, detail="competitor not found")
-    return conn.execute(
+    rows = conn.execute(
         "SELECT d.id, d.sim_time, d.rationale, d.error, d.prompt_tokens, d.completion_tokens, "
         "(SELECT count(*) FROM trade_order o WHERE o.decision_id = d.id) AS orders "
         "FROM agent_decision d WHERE d.competitor_id = %s ORDER BY d.sim_time DESC LIMIT 200", (competitor_id,),
     ).fetchall()
+    if not row["own"]:
+        # The full provider error stays with the owner, as in the round broadcasts.
+        for r in rows:
+            r["error"] = error_code(r["error"])
+    return rows
