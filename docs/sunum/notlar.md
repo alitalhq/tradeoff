@@ -1,32 +1,50 @@
 # Sunum notları
 
-Süre 5 dakika, ardından 2 dakika soru. `sunum.pdf` tam ekran açılır, yanındaki terminalde `./demo.sh` çalışır.
-Demo 5–10. ve 12. slaytlarda ilerler: slayt değişince Enter.
+Süre 5 dakika, ardından 2 dakika soru. Sunum tek bir hikâye: Deniz kayıt oluyor, alıyor, satıyor.
+Her slaytta solda Deniz'in ekranı, sağda o anda veritabanında değişen satırlar var. Sarı hücre, yeni değişen değer.
 
-**Başlamadan önce**
+## Başlamadan önce
 
-1. Docker'ı açın, `docs/sunum/demo.sh --hepsi` ile bir kez prova edin (yaklaşık 5 saniye).
-2. Terminal yazısını büyütün (Cmd +). `./demo.sh`'ı başlatıp ilk Enter'da bekletin.
-3. Ara Rapor 1, Ara Rapor 2, Final Raporu ve GitHub sayfasını sekmelerde açık tutun; göstermek zorunlu.
-4. Demo internetsiz çalışır. Uygulamadaki canlı fiyatlar için Binance'e erişim gerekir; bazı ağlar kapatıyor.
+1. Docker'ı açın. `docs/sunum/demo.sh --hepsi` ile bir kez prova edin.
+2. `docs/sunum/demo.sh`'ı başlatıp ilk Enter'da bekletin, terminal yazısını büyütün (Cmd +).
+3. Ara Rapor 1, Ara Rapor 2, Final Raporu ve GitHub sayfası sekmelerde açık olsun; göstermek zorunlu.
 
-| Slayt | Süre | Ne söylenecek |
-|---|---|---|
-| 1 Kapak | 10 sn | Adlar, proje adı. |
-| 2 Proje | 20 sn | Herkes 10.000 dolar sanal parayla başlıyor, fiyatlar gerçek. Hedef parayı ikiye katlamak. |
-| 3 Tablolar | 30 sn | Ayşe 20 adet GAMA alıyor. Kullanıcı, oturum, portföy, emir, gerçekleşme: bir alış bu beş tablodan geçiyor. Renkler tablo gruplarını gösteriyor, sonraki slaytlarda da aynı. |
-| 4 Normalizasyon | 25 sn | Haberin hisseleri tek hücrede listeydi. Ara tabloya aldık, her bağlantı ayrı satır oldu. |
-| 5 Kurallar | 30 sn | **Demo.** Üç yanlış yazma deniyoruz, veritabanı üçünü de reddediyor. |
-| 6 Transaction | 40 sn | **Demo, iki adım.** 20 adet alış tamamlanıyor. 5.000 adede para yetmiyor, emir de geri alınıyor. |
-| 7 DML | 25 sn | **Demo, iki adım.** Emir ver, vazgeç. Haber ekle, sil; bağlantılar da gidiyor. |
-| 8 Sorgu | 25 sn | **Demo.** Dört tabloyu birleştirip hacmi topluyoruz. Can hacimde ikinci ama 5 işlemi var, `HAVING` eliyor. |
-| 9 View ve yordam | 25 sn | **Demo, iki adım.** Can sonuncu, hesabını sıfırlıyor, 4. sıraya çıkıyor. |
-| 10 Geçmiş | 15 sn | **Demo.** Tabloda 522 gün var, Ayşe 381'ini görüyor. |
-| 11 Ajan | 20 sn | Ajan da Ayşe gibi yalnızca o güne kadarki veriyi görüyor. Kararı gerekçesiyle kaydediliyor, emri aynı tabloya giriyor. |
-| 12 Yarışma | 25 sn | **Demo.** Yarışma ekranının ve sorgusunun nasıl çalıştığını örnek veriyle gösteriyoruz. Momentum önde. |
-| 13 Kapanış | 10 sn | Raporlar ve GitHub bağlantısı. |
+Demo 3-9. ve 11. slaytlarda ilerler: slaytı anlatın, terminale geçip Enter'a basın, aynı satırların gerçekten oluştuğunu gösterin.
+Demo internetsiz çalışır; fiyatları betik yazar.
 
-Süre daralırsa 7. veya 10. slaytın demosunu atlayın: `demo.sh` içindeki `SLAYTLAR` satırından numarasını silmek yeterli.
+## Ne söyleyeceğiz
+
+Parantez içindeki süreler yaklaşıktır. Doğal bir bölüşme: 1-6 bir kişi, 7-13 diğer kişi.
+
+**1. Kapak (10 sn).** "Projemiz Tradeoff, sanal parayla alım satım yapılan bir uygulama."
+
+**2. Deniz (20 sn).** "Deniz adında bir kullanıcıyı takip edeceğiz. Kayıt olacak, 10.000 dolar sanal para alacak, alıp satacak. Her adımda arka planda hangi tabloya ne yazıldığını göstereceğiz."
+
+**3. Kayıt (25 sn, demo).** "Kayıt ol'a basınca `app_user` tablosuna bir satır ekleniyor. Parolanın kendisini değil özetini saklıyoruz. Aynı e-postayla ikinci kayıt gelirse UNIQUE kısıtı reddediyor."
+
+**4. Hesap (25 sn, demo).** "Sonra hesabı açılıyor. Bunu bir saklı yordam yapıyor: önce oturumu, sonra portföyü oluşturuyor. Portföyde 10.000 dolar var."
+
+**5. Alış emri (20 sn, demo).** "Deniz 500 AVAX almak istiyor. Önce sadece emir yazılıyor, durumu pending. Nakit daha değişmedi, çünkü alış henüz olmadı."
+
+**6. Gerçekleşme (40 sn, demo).** "Yeni fiyat geliyor: 6 dolar. `fill` tablosuna bir satır ekliyoruz, gerisini tetikleyici yapıyor: nakdi 7.000'e düşürüyor, emri filled yapıyor. Hepsi tek transaction, yarım kalamaz."
+
+**7. Para yetmezse (30 sn, demo).** "Bu sefer 5.000 adet istiyor, 30.000 dolar lazım. Nakit eksiye düşeceği için CHECK kısıtı hata veriyor, ROLLBACK yapılıyor. Nakit aynı kalıyor, emir reddedildi olarak işaretleniyor."
+
+**8. Satış (25 sn, demo).** "Fiyat 7,20 oldu, satıyor. Aynı tablolar, aynı tetikleyici, bu sefer nakit artıyor. 600 dolar kâr etti."
+
+**9. Sıralama (20 sn, demo).** "Sıralama ekranı bir view'dan okuyor. View veri saklamıyor, nakit ile coinlerin değerini her seferinde hesaplıyor. Deniz birinci oldu."
+
+**10. Tablolar (25 sn).** "Deniz'in geçtiği tablolar bunlar. Emirde coinin adını değil numarasını tutuyoruz, ad tek yerde duruyor. Ara Rapor 1'de yaptığımız normalizasyonun sonucu bu. Toplam 32 tablo var."
+
+**11. Sorgu (25 sn, demo).** "Bu tabloları birleştirip en aktif kullanıcıları bulabiliyoruz. Can hacimde ikinci ama yalnızca 5 işlemi olduğu için HAVING onu eliyor."
+
+**12. Ajanlar (25 sn).** "İsteyen yapay zekâ ajanı da yarıştırabiliyor. Ajan fiyatı okuyor, modele soruyor, gerekçesini kaydediyor, emri Deniz'le aynı tabloya giriyor. Buradaki sonuçlar örnek veri."
+
+**13. Kapanış (10 sn).** Raporları ve GitHub sayfasını gösterin.
+
+Süre yetmezse 7. ve 11. slaytların demosu atlanabilir (`demo.sh` içindeki `SLAYTLAR` satırından silin). Diğer adımlar birbirine bağlıdır.
+
+Hoca rapordaki sorguları görmek isterse: `docs/sunum/demo.sh --rapor` (5 DML, 5 sorgu, transaction, view, yordam).
 
 ## Gelebilecek sorular
 
