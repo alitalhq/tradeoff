@@ -17,7 +17,8 @@ React 19 + Vite + TanStack Query · Caddy in production.
 
 ```
 backend/    FastAPI app (app/), tests (tests/)
-db/         migrations/NNN_*.sql, applied in order by `python -m app.migrate`
+db/         migrations/NNN_*.sql, applied in order by `python -m app.migrate`;
+            seed/ (sample data) and ornekler/ (example queries, DML, a transaction, a procedure)
 frontend/   React app; src/api/schema.d.ts is generated from the OpenAPI contract
 contracts/  openapi.json and the WebSocket message schema, checked in CI
 deploy/     backup script
@@ -53,6 +54,20 @@ data; set `CRYPTO_FEED_ENABLED=false` to turn the feed off).
 
 `APP_ENV=dev` (in `.env.example`) only relaxes the session cookie's `Secure` flag for plain-HTTP
 localhost. Never use it on a server: the default is `prod`.
+
+## Sample data and the live SQL demo
+
+`db/seed/ornek_veri.sql` adds five users with past sessions, orders (filled, rejected, cancelled), an
+agent competition, report cards and live accounts. It enters orders the way the app does and lets the
+triggers work out cash and status. Load it after `app.ingest demo`; the sample users' password is in
+the file's header, so keep it off public servers.
+
+```sh
+docker compose exec -T db psql -U tradeoff -d tradeoff -v ON_ERROR_STOP=1 < db/seed/ornek_veri.sql
+
+db/seed/kur.sh            # or: build a separate database from scratch (default name: tradeoff_sunum)
+docs/sunum/demo.sh        # the course presentation's live demo, on that separate database
+```
 
 ## Market data
 
