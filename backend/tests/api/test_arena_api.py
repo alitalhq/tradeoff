@@ -202,6 +202,24 @@ def test_decisions_only_for_own_competitor(client, auth, competition, model_id, 
     assert client.get(url, headers=auth).status_code == 404
 
 
+def test_decisions_open_to_members_once_finished(client, auth, competition, model_id, committed):
+    joiner = headers(make_user(committed))
+    with_key(client, joiner)
+    agent = create_agent(client, joiner, model_id).json()
+    joined = client.post(f"/api/competitions/{competition['id']}/join", json={"agent_id": agent["id"]},
+                         headers=joiner).json()
+    theirs = next(c["competitor_id"] for c in joined["competitors"] if c["agent_id"] == agent["id"])
+    url = f"/api/competitions/{competition['id']}/decisions?competitor_id={theirs}"
+    assert client.get(url, headers=auth).status_code == 404
+    committed.execute("UPDATE sim_session SET status = 'finished' WHERE id = %s", (competition["session_id"],))
+    assert client.get(url, headers=auth).status_code == 200
+    stranger = headers(make_user(committed))
+    assert client.get(url, headers=stranger).status_code == 404
+    other = client.post("/api/competitions", json=competition_payload([make_asset(committed)]), headers=auth).json()
+    wrong = f"/api/competitions/{other['id']}/decisions?competitor_id={theirs}"
+    assert client.get(wrong, headers=auth).status_code == 404
+
+
 def test_ws_member_allowed_stranger_rejected(client, competition, model_id, committed):
     from starlette.websockets import WebSocketDisconnect
 

@@ -260,12 +260,13 @@ def standings(*, competition_id: int, user_id: int = Depends(get_current_user), 
 @router.get("/{competition_id}/decisions", response_model=list[DecisionOut])
 def decisions(*, competition_id: int, competitor_id: int = Query(), user_id: int = Depends(get_current_user),
               conn: Conn):
-    _load(conn, competition_id, user_id)
-    own = conn.execute(
+    comp = _load(conn, competition_id, user_id)
+    # While it runs, only the owner sees a competitor's reasoning; once finished, every member does.
+    allowed = conn.execute(
         "SELECT 1 FROM competitor c JOIN portfolio p ON p.id = c.portfolio_id LEFT JOIN agent a ON a.id = c.agent_id "
-        "WHERE c.id = %s AND c.competition_id = %s AND coalesce(a.owner_user_id, p.user_id) = %s",
-        (competitor_id, competition_id, user_id)).fetchone()
-    if own is None:
+        "WHERE c.id = %s AND c.competition_id = %s AND (%s OR coalesce(a.owner_user_id, p.user_id) = %s)",
+        (competitor_id, competition_id, comp["status"] == "finished", user_id)).fetchone()
+    if allowed is None:
         raise HTTPException(status_code=404, detail="competitor not found")
     return conn.execute(
         "SELECT d.id, d.sim_time, d.rationale, d.error, d.prompt_tokens, d.completion_tokens, "
