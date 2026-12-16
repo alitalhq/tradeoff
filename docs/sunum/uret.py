@@ -20,6 +20,7 @@ CSS = f"""
 body {{ margin: 0; font-family: "Avenir Next", "Segoe UI", Arial, sans-serif; color: {SIYAH}; -webkit-print-color-adjust: exact }}
 section {{ width: 1280px; height: 720px; position: relative; overflow: hidden; background: #fff; break-after: page }}
 section.kapak {{ background: {YESIL}; color: #fff }}
+section.koyu {{ background: #18212f }}
 h1 {{ font-size: 104px; margin: 0; line-height: 1 }}
 svg.zemin {{ position: absolute; left: 0; top: 0 }}
 .k {{ position: absolute }}
@@ -116,6 +117,66 @@ S = []
 S.append(("kapak", zemin(mumlar(640, 90, 570, 520, 13, 8)) + k(70, 190, "<h1>Tradeoff</h1>")
           + k(74, 318, "Sanal parayla alım satım", "font-size:36px")
           + k(74, 560, "Ali Talha Yurtseven<br>Ahmet Bilal Yazıcıoğlu<br>BLM3001 Veritabanı Yönetim Sistemleri", "font-size:22px;line-height:1.5")))
+
+# Giriş: neden yaptık. Az yazı, konuşma bizde. Sayılar 2. yarışmadan (competitor_equity, agent_decision).
+def dusus(x, y, w, h, n, seed):
+    """Aşağı giden mum grafiği: koyu zeminde kırmızı ağırlıklı."""
+    r, p, o, adim = random.Random(seed), 0.82, [], w / n
+    for i in range(n):
+        yeni = min(0.95, max(0.05, p + r.uniform(-0.13, 0.07)))
+        ust, alt = max(p, yeni) + r.uniform(0.01, 0.05), min(p, yeni) - r.uniform(0.01, 0.05)
+        renk, cx = ("#3ec28f" if yeni >= p else KIRMIZI), x + adim * (i + 0.5)
+        o.append(f'<path d="M{cx:.1f},{y + h * (1 - ust):.1f} V{y + h * (1 - alt):.1f}" stroke="{renk}" stroke-width="4"/>'
+                 f'<rect x="{cx - adim * 0.3:.1f}" y="{y + h * (1 - max(p, yeni)):.1f}" width="{adim * 0.6:.1f}" '
+                 f'height="{max(5, h * abs(yeni - p)):.1f}" fill="{renk}"/>')
+        p = yeni
+    return "".join(o)
+
+
+def etiket(yazi, renk):
+    return f'<span style="display:inline-block;border:3px solid {renk};color:{renk};font-size:26px;font-weight:700;padding:10px 20px;margin-right:18px">{yazi}</span>'
+
+
+# G1 Neden çekiniyoruz
+S.append(("koyu", zemin(dusus(560, 70, 650, 470, 22, 5))
+          + k(70, 120, "Hiç borsada<br>işlem yaptınız mı?", "font-size:64px;font-weight:700;line-height:1.15;color:#fff")
+          + k(70, 590, etiket("Kaybetme korkusu", "#ff8a80") + etiket("Nereden başlamalı?", "#ffe28a") + etiket("Hata gerçek paraya mal olur", "#a9b6c6"))))
+
+# G2 Risksiz alan
+S.append(("", k(70, 60, "Gerçek fiyatlar, sanal para", "font-size:44px;font-weight:700")
+          + k(70, 190, f'<div style="font-size:104px;font-weight:700;color:{YESIL};line-height:1;white-space:nowrap">10.000 $</div>'
+                       f'<div style="font-size:30px;margin-top:18px">Kaybedersen sadece öğrenirsin.</div>', "width:520px")
+          + k(70, 500, f'<div style="font-size:24px;line-height:1.7;color:{GRI}">Canlı kripto fiyatları, saniyede bir<br>İstersen geçmişe dön, o günü yeniden oyna</div>')
+          + k(640, 150, '<img src="ekran_trade.png" style="width:580px;border:1px solid #d5dbe0;box-shadow:0 14px 40px rgba(24,33,47,.18)">')))
+
+# G3 Yapay zekâ ne kadar iyi
+BATTLE = (("Gemini", "gemini-neon-4-low", 15.99, MAVI), ("Claude", "claude-opus-5-5", 10.01, TURUNCU), ("ChatGPT", "chatgpt-6.1-sol-medium", 6.65, YESIL))
+BUYHOLD, OLCEK = 15.45, 34
+cubuk = "".join(f'<rect x="330" y="{200 + i * 120}" width="{g * OLCEK:.0f}" height="74" fill="{r}"/>' for i, (_, _, g, r) in enumerate(BATTLE))
+bh = 330 + BUYHOLD * OLCEK
+S.append(("", k(70, 46, "Yapay zekâ ne kadar iyi?", "font-size:44px;font-weight:700")
+          + k(70, 112, "Aynı 3 ay, aynı 6 hisse. Hisse adları, tarihler ve fiyatlar gizli.", f"font-size:24px;color:{GRI}")
+          + zemin(cubuk + f'<path d="M{bh:.0f},180 V560" stroke="{SIYAH}" stroke-width="4" stroke-dasharray="10 8"/>')
+          + "".join(k(70, 204 + i * 120, f'<div style="font-size:30px;font-weight:700">{a}</div><div style="font:15px Menlo,monospace;color:{GRI}">{m}</div>', "width:250px")
+                    + k(330 + g * OLCEK + 16, 218 + i * 120, f"+%{g:.2f}".replace(".", ","), f"font-size:34px;font-weight:700;color:{r}")
+                    for i, (a, m, g, r) in enumerate(BATTLE))
+          + k(bh - 170, 572, f'<b>Hiçbir şey yapmasan: +%{BUYHOLD:.2f}</b>'.replace(".", ","), "width:340px;text-align:center;font-size:22px")
+          + k(70, 630, "Sadece biri “alıp beklemeyi” geçti, o da az farkla.", "font-size:26px;font-weight:600")))
+
+# G4 İnsana ne katar
+def kart(ajan, renk, alinti):
+    return (f'<div style="border-left:8px solid {renk};background:#f5f7f8;padding:22px 26px;height:250px">'
+            f'<div style="font-size:21px;font-weight:700;color:{renk}">{ajan}</div>'
+            f'<div style="font-size:27px;line-height:1.45;margin-top:12px">“{alinti}”</div></div>')
+
+
+S.append(("", k(70, 46, "İnsana ne katar?", "font-size:44px;font-weight:700")
+          + k(70, 112, "Aynı gün, birbirinden habersiz iki karar", f"font-size:24px;color:{GRI}")
+          + k(70, 180, kart("Claude, 22. gün", TURUNCU, "Aldıktan hemen sonra not düşürüldü, neredeyse %6 geriledi. Alma sebebim kalmadı, satıyorum."), "width:540px")
+          + k(670, 180, kart("Gemini, 22. gün", MAVI, "Not düşürülmesinin ardından yüksek hacimle kırıldı, girişten %5,77 aşağıda. Zararı kesip nakdi koruyoruz."), "width:540px")
+          + k(70, 470, f'<div style="font-size:21px;font-weight:700;color:{GRI}">Claude’un kendine yazdığı ders</div>'
+                       f'<div style="font-size:30px;font-weight:600;margin-top:8px">“Seni pozisyona sokan haber tersine dönerse umut etme, hemen çık.”</div>', "width:1140px")
+          + k(70, 636, "Çeviri; asıl metinler agent_decision ve agent_lesson tablolarında.", f"font-size:18px;color:{GRI}")))
 
 # 2 Yol haritası
 S.append(("", k(70, 60, "Deniz 10.000 dolar sanal parayla başlıyor", "font-size:44px;font-weight:700")
@@ -236,21 +297,21 @@ def cizgi(degerler, x0, adim_x, alt, ust, y0, h):
     return " ".join(f"{x0 + i * adim_x:.1f},{y0 + h * (1 - (v - alt) / (ust - alt)):.1f}" for i, v in enumerate(degerler))
 
 
-# 12 Ajanlar: competitor_equity tablosundaki örnek kayıtlar (db/seed/ornek_veri.sql)
-YARIS = (("Momentum", "+%34,26", PEMBE, 7, (10000, 10184, 11280, 11256, 12139, 11675, 12268, 13426)),
-         ("Haberci", "+%8,20", TURUNCU, 4, (10000, 10082, 9906, 9990, 9838, 10084, 10642, 10820)),
-         ("Zeynep (insan)", "+%5,98", GRI, 4, (10000, 10246, 9912, 9828, 10442, 10598, 10598, 10598)),
-         ("Temkinli", "+%4,15", MAVI, 4, (10000, 10045, 10078, 9964, 10186, 10047, 10284, 10415)))
-etiket_y = (282, 466, 496, 526)
+# 12 Ajanlar: 2. yarışmanın competitor_equity kayıtları (13 karar turu + bitiş)
+YARIS = (("Gemini", "+%15,99", MAVI, 6, (10000, 10551, 10942, 10917, 10904, 10959, 11231, 10894, 10899, 10923, 11150, 11439, 11857, 11599)),
+         ("Claude", "+%10,01", TURUNCU, 5, (10000, 10527, 10790, 10747, 10783, 10735, 10781, 10576, 10517, 10571, 10654, 10874, 11081, 11001)),
+         ("ChatGPT", "+%6,65", YESIL, 5, (10000, 10313, 10508, 10511, 10516, 10527, 10701, 10529, 10487, 10487, 10532, 10612, 10738, 10665)))
+ALT, UST, Y0, H, ADIM = 9800, 12000, 300, 260, 630 / 13
+etiket_y = tuple(Y0 + H * (1 - (d[-1] - ALT) / (UST - ALT)) - 16 for *_, d in YARIS)
 S.append(("", k(70, 46, "Yapay zekâ da aynı yoldan işlem yapıyor", "font-size:44px;font-weight:700")
           + zemin("".join(ok(f"M{x},157 H{x + 46}") for x in (300, 590, 880))
-                  + "".join(f'<path d="M70,{300 + 260 * (1 - (v - 9500) / 4000):.0f} H700" stroke="{SOLUK}" stroke-width="2"/>' for v in (10000, 11000, 12000, 13000))
-                  + "".join(f'<polyline points="{cizgi(d, 70, 90, 9500, 13500, 300, 260)}" fill="none" stroke="{r}" stroke-width="{w}" stroke-linejoin="round"/>' for _, _, r, w, d in reversed(YARIS)))
+                  + "".join(f'<path d="M70,{Y0 + H * (1 - (v - ALT) / (UST - ALT)):.0f} H700" stroke="{SOLUK}" stroke-width="2"/>' for v in (10000, 11000, 12000))
+                  + "".join(f'<polyline points="{cizgi(d, 70, ADIM, ALT, UST, Y0, H)}" fill="none" stroke="{r}" stroke-width="{w}" stroke-linejoin="round"/>' for _, _, r, w, d in reversed(YARIS)))
           + "".join(k(70 + i * 290, 136, f'<div style="background:{r};color:#fff;font-size:22px;font-weight:700;padding:8px 14px">{a}</div><div style="font-size:19px;padding:6px 2px">{b}</div>', "width:224px")
                     for i, (a, b, r) in enumerate((("Fiyatı okur", "ve haberleri", TURUNCU), ("Modele sorar", "al, sat, bekle", SIYAH), ("Gerekçesini yazar", "agent_decision", PEMBE), ("Emir verir", "trade_order", YESIL))))
           + "".join(k(716, y, f"{ad} {g}", f"font-size:23px;font-weight:700;color:{r};white-space:nowrap") for (ad, g, r, _, _), y in zip(YARIS, etiket_y))
-          + k(960, 330, "“Zirveden dönüş başladı, azaltıyorum.”", "width:250px;font-size:22px;line-height:1.4") + k(960, 400, "Momentum’un bir kararı", f"font-size:18px;color:{GRI}")
-          + k(70, 612, "Örnek veri: kararları ve sonuçları gösterim için biz girdik.", f"font-size:20px;color:{GRI}")))
+          + k(960, 330, "“Bu hafta %15 daha yükseldi. Yükselişte %30’unu satıyorum.”", "width:250px;font-size:22px;line-height:1.4") + k(960, 436, "Claude’un son kararı", f"font-size:18px;color:{GRI}")
+          + k(70, 612, "Her turdaki hesap değeri competitor_equity tablosunda: 3 ajan × 14 satır.", f"font-size:20px;color:{GRI}")))
 
 # 13 Kapanış
 S.append(("kapak", zemin(mumlar(760, 150, 440, 420, 10, 21))

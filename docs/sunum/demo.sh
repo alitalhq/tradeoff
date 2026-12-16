@@ -7,7 +7,7 @@
 #
 # Kullanım:
 #   ./demo.sh            -> baştan başlar
-#   ./demo.sh 8          -> 8. slayttan devam eder (demo yarıda kesilirse)
+#   ./demo.sh 12         -> 12. slayttan devam eder (demo yarıda kesilirse)
 #   ./demo.sh --rapor    -> final raporundaki DML, sorgu, transaction, view ve yordamları çalıştırır
 #   ./demo.sh --hepsi    -> beklemeden hepsini çalıştırır (prova için)
 #   ./demo.sh --psql     -> aynı veritabanında serbest psql (soru-cevap için)
@@ -52,22 +52,22 @@ ara() {
 # SLAYTLAR
 # ---------------------------------------------------------------------
 
-# 3-9: Deniz kayıt olur, hesabı açılır, alır, satar, sıralamaya girer. 11: rapordaki ilk sorgu.
-# Süre yetmezse 7 ve 11 listeden silinebilir; diğer adımlar birbirine bağlıdır.
-SLAYTLAR="3 4 5 6 7 8 9 11"
+# 7-13: Deniz kayıt olur, hesabı açılır, alır, satar, sıralamaya girer. 15: rapordaki ilk sorgu.
+# Süre yetmezse 11 ve 15 listeden silinebilir; diğer adımlar birbirine bağlıdır.
+SLAYTLAR="7 8 9 10 11 12 13 15"
 # Rapordaki örneklerin tamamı, rapordaki sırayla
 [ "$RAPOR" -eq 1 ] && SLAYTLAR="dml sorgu transaction view_yordam"
 
 baslik() {
     case "$1" in
-        3)  echo "Kayıt" ;;
-        4)  echo "Hesap açılıyor" ;;
-        5)  echo "Alış emri" ;;
-        6)  echo "Emir gerçekleşiyor" ;;
-        7)  echo "Para yetmezse" ;;
-        8)  echo "Satış" ;;
-        9)  echo "Sıralama" ;;
-        11) echo "JOIN, GROUP BY, HAVING" ;;
+        7)  echo "Kayıt" ;;
+        8)  echo "Hesap açılıyor" ;;
+        9)  echo "Alış emri" ;;
+        10) echo "Emir gerçekleşiyor" ;;
+        11) echo "Para yetmezse" ;;
+        12) echo "Satış" ;;
+        13) echo "Sıralama" ;;
+        15) echo "JOIN, GROUP BY, HAVING" ;;
         dml)         echo "Rapor, 7. soru: 5 DML" ;;
         sorgu)       echo "Rapor, 8. soru: 5 sorgu" ;;
         transaction) echo "Rapor: transaction" ;;
@@ -77,14 +77,14 @@ baslik() {
 
 etiket() { if [ "$RAPOR" -eq 1 ]; then baslik "$1"; else echo "Slayt $1: $(baslik "$1")"; fi; }
 
-slayt_3()  { sql hikaye/1_kayit; }
-slayt_4()  { sql hikaye/2_hesap; }
-slayt_5()  { sql hikaye/3_emir; }
-slayt_6()  { sql hikaye/4_gerceklesme; }
-slayt_7()  { sql hikaye/5_yetersiz; }
-slayt_8()  { sql hikaye/6_satis; }
-slayt_9()  { sql view; }
-slayt_11() { sql sorgu_1; }
+slayt_7()  { sql hikaye/1_kayit; }
+slayt_8()  { sql hikaye/2_hesap; }
+slayt_9()  { sql hikaye/3_emir; }
+slayt_10() { sql hikaye/4_gerceklesme; }
+slayt_11() { sql hikaye/5_yetersiz; }
+slayt_12() { sql hikaye/6_satis; }
+slayt_13() { sql view; }
+slayt_15() { sql sorgu_1; }
 
 slayt_dml()         { for i in 1 2 3 4 5; do sql "dml_$i"; [ "$i" -lt 5 ] && ara; done; }
 slayt_sorgu()       { for i in 1 2 3 4 5; do sql "sorgu_$i"; [ "$i" -lt 5 ] && ara; done; }
