@@ -1,6 +1,8 @@
 -- Parası yetmeyen alış: son adım hata verince transaction'ın tamamı geri alınır
 SELECT p.cash AS once_nakit, (SELECT count(*) FROM trade_order) AS once_emir_sayisi
-FROM portfolio p JOIN sim_session s ON s.id = p.session_id JOIN app_user u ON u.id = p.user_id
+FROM portfolio p
+JOIN sim_session s ON s.id = p.session_id
+JOIN app_user u    ON u.id = p.user_id
 WHERE u.email = 'ayse@example.com' AND s.mode = 'replay';
 
 BEGIN;
@@ -20,5 +22,7 @@ FROM trade_order o WHERE o.id = (SELECT max(id) FROM trade_order);
 COMMIT;
 
 SELECT p.cash AS sonra_nakit, (SELECT count(*) FROM trade_order) AS sonra_emir_sayisi
-FROM portfolio p JOIN sim_session s ON s.id = p.session_id JOIN app_user u ON u.id = p.user_id
+FROM portfolio p
+JOIN sim_session s ON s.id = p.session_id
+JOIN app_user u    ON u.id = p.user_id
 WHERE u.email = 'ayse@example.com' AND s.mode = 'replay';

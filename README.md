@@ -69,6 +69,9 @@ db/seed/kur.sh            # or: build a separate database from scratch (default 
 docs/sunum/demo.sh        # the course presentation's live demo, on that separate database
 ```
 
+The slides are `docs/sunum/sunum.pdf` (built by `uret.py`), the speaker notes `docs/sunum/notlar.md`, the
+final report `docs/final/final-raporu.pdf`.
+
 ## Market data
 
 The demo market has six fictional companies, two years of hourly and daily bars, Turkish news that
