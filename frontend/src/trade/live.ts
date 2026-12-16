@@ -49,6 +49,12 @@ export function priceOf(quotes: Quote[] | undefined, assetId: number): number | 
   return price ? Number(price) : null;
 }
 
+/** When the newest price of any coin arrived; null before the feed has delivered one. */
+export function newestQuote(quotes: Quote[] | undefined): string | null {
+  const times = (quotes ?? []).flatMap((q) => (q.quoted_at ? [q.quoted_at] : []));
+  return times.length ? times.reduce((a, b) => (Date.parse(a) > Date.parse(b) ? a : b)) : null;
+}
+
 export function change24h(quote: Quote | undefined): number | null {
   if (!quote?.price || !quote.open_24h) return null;
   return Number(quote.price) / Number(quote.open_24h) - 1;

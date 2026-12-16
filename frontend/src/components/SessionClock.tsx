@@ -12,7 +12,12 @@ interface SessionClockProps {
   endAt?: string | null;
   status?: SessionStatus;
   periods?: Period[];
+  /** Live sessions: when the newest price arrived. */
+  pricedAt?: string | null;
 }
+
+// Prices come about once a second; a gap this long means the feed is down.
+const STALE_MS = 60_000;
 
 const STATUS_LABEL = {
   created: "Ready",
@@ -28,17 +33,24 @@ export type SessionStatus = keyof typeof STATUS_LABEL;
  * The session clock: the date the user is trading on, and for replays a rail from start to end
  * with a tick at every trading-period boundary.
  */
-export function SessionClock({ simTime, startAt, endAt, status = "created", periods = [] }: SessionClockProps) {
+export function SessionClock({ simTime, startAt, endAt, status = "created", periods = [], pricedAt }: SessionClockProps) {
   if (!simTime || !startAt) {
     return <p className="text-sm text-muted">No session open</p>;
   }
   const isReplay = Boolean(endAt);
   if (!isReplay) {
+    // A live session's clock follows real time, so it is the "now" to measure the price's age against.
+    const stale = !pricedAt || Date.parse(simTime) - Date.parse(pricedAt) > STALE_MS;
+    const live = status === "running" && !stale;
     return (
       <p className="flex items-center gap-2 text-sm font-medium">
-        <span aria-hidden className={`size-2 rounded-full ${status === "running" ? "animate-pulse bg-gain" : "bg-muted"}`} />
-        {status === "running" ? "Live" : "Closed"}
-        <span className="hidden font-normal text-muted sm:inline">· prices update every second</span>
+        <span aria-hidden className={`size-2 rounded-full ${live ? "animate-pulse bg-gain" : "bg-muted"}`} />
+        {status !== "running" ? "Closed" : live ? "Live" : "Prices paused"}
+        {status === "running" && (
+          <span className="hidden font-normal text-muted sm:inline">
+            {live ? "· prices update every second" : "· no connection to the market, orders wait for the next price"}
+          </span>
+        )}
       </p>
     );
   }
