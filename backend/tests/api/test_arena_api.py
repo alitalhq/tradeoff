@@ -211,8 +211,14 @@ def test_decisions_open_to_members_once_finished(client, auth, competition, mode
     theirs = next(c["competitor_id"] for c in joined["competitors"] if c["agent_id"] == agent["id"])
     url = f"/api/competitions/{competition['id']}/decisions?competitor_id={theirs}"
     assert client.get(url, headers=auth).status_code == 404
+    committed.execute(
+        "INSERT INTO agent_decision (competitor_id, sim_time, context_hash, context_max_ts, error) "
+        "VALUES (%s, '2019-01-07', '\\x00', '2019-01-07', 'provider said: org acme has no credit left')", (theirs,))
     committed.execute("UPDATE sim_session SET status = 'finished' WHERE id = %s", (competition["session_id"],))
-    assert client.get(url, headers=auth).status_code == 200
+    seen = client.get(url, headers=auth)
+    assert seen.status_code == 200
+    assert [d["error"] for d in seen.json()] == ["provider_error"]  # the raw text stays with the owner
+    assert [d["error"] for d in client.get(url, headers=joiner).json()] == ["provider said: org acme has no credit left"]
     stranger = headers(make_user(committed))
     assert client.get(url, headers=stranger).status_code == 404
     other = client.post("/api/competitions", json=competition_payload([make_asset(committed)]), headers=auth).json()
