@@ -19,13 +19,13 @@ Parantez içindeki süreler yaklaşıktır. Doğal bir bölüşme: 1-10 bir kiş
 
 **1. Kapak (10 sn).** "Projemiz Tradeoff, sanal parayla alım satım yapılan bir uygulama."
 
-**2. Neden çekiniyoruz (25 sn).** Slaytta yazı yok, konuşan siz olun. "Çoğumuz borsaya girmekten çekiniyoruz: para kaybetmekten korkuyoruz, nereden başlayacağımızı bilmiyoruz, her hata gerçek paraya mal oluyor."
+**2. Neden çekiniyoruz (25 sn).** Slaytta yalnızca soru ve iki ayda %30 düşen bir hisse var; gerisini siz anlatın. "Çoğumuz borsaya girmekten çekiniyoruz: para kaybetmekten korkuyoruz, nereden başlayacağımızı bilmiyoruz, her hata gerçek paraya mal oluyor."
 
 **3. Risksiz alan (20 sn).** "Tradeoff'ta herkes 10.000 dolar sanal parayla başlıyor. Fiyatlar gerçek, saniyede bir güncelleniyor; para sahte. Kaybedersen sadece öğrenirsin. İstersen geçmiş bir tarihe dönüp o günü yeniden oynayabilirsin."
 
-**4. Yapay zekâ ne kadar iyi (30 sn).** "Üç modeli aynı 3 aylık dönemde yarıştırdık. Hisse adları, tarihler ve fiyat seviyeleri gizliydi; hiçbiri hangi şirketi aldığını bilmiyordu. Gemini yüzde 16, Claude yüzde 10, ChatGPT yüzde 6,6 kazandı. Ama hiçbir şey yapmayıp altı hisseyi eşit alıp bekleseydik yüzde 15,5 kazanırdık. Yani sadece biri, o da az farkla, beklemeyi geçti."
+**4. Yapay zekâ ne kadar iyi (30 sn).** "Üç modeli aynı 3 aylık dönemde yarıştırdık. Hisse adları, tarihler ve fiyat seviyeleri gizliydi; hiçbiri hangi şirketi aldığını bilmiyordu. Gemini yüzde 16, Claude yüzde 10, ChatGPT yüzde 6,6 kazandı. Ama altı hisseyi eşit alıp hiçbir şey yapmasaydık yüzde 15,5 kazanırdık. Sadece biri, o da az farkla, beklemeyi geçti."
 
-**5. İnsana ne katar (25 sn).** "Asıl değer al-sat sinyali değil, gerekçe. Aynı gün, birbirinden habersiz iki model aynı kararı verdi ve nedenini yazdı: aldıkları hisse kötü haber aldı, zararı kestiler. Model bir de kendine ders yazıyor. Bir insan bunu okuyup kendi kararını verebilir. Bunların hepsi veritabanında; şimdi nasıl tuttuğumuzu Deniz üzerinden gösterelim."
+**5. İnsana ne katar (25 sn).** "Asıl değer al-sat sinyali değil, gerekçe. Bu Claude'un bir kararı, veritabanında durduğu gibi: aldığı hissenin notu düşürülmüş, alma sebebi kalmamış, satıyor. Emir aynı `trade_order` tablosuna, kararın numarasıyla giriyor. Model bir de kendine ders yazıyor. Bir insan bunu okuyup kendi kararını verebilir. Şimdi bu tabloları Deniz üzerinden gösterelim."
 
 **6. Deniz (20 sn).** "Deniz adında bir kullanıcıyı takip edeceğiz. Kayıt olacak, 10.000 dolar sanal para alacak, alıp satacak. Her adımda arka planda hangi tabloya ne yazıldığını göstereceğiz."
 

@@ -12,7 +12,7 @@ CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacO
 MAVI, MOR, YESIL, TURUNCU, PEMBE, GRI = "#2b6fd6", "#7b52c7", "#0e9267", "#e37a12", "#d23c77", "#5f6f80"
 KIRMIZI, SIYAH, SOLUK = "#d3382f", "#1d2430", "#dfe3e6"
 RENK = {"app_user": MAVI, "sim_session": MOR, "portfolio": YESIL, "trade_order": YESIL, "fill": YESIL,
-        "asset": TURUNCU}
+        "asset": TURUNCU, "agent_decision": PEMBE, "agent_lesson": PEMBE}
 
 CSS = f"""
 @page {{ size: 1280px 720px; margin: 0 }}
@@ -119,35 +119,39 @@ S.append(("kapak", zemin(mumlar(640, 90, 570, 520, 13, 8)) + k(70, 190, "<h1>Tra
           + k(74, 560, "Ali Talha Yurtseven<br>Ahmet Bilal Yazıcıoğlu<br>BLM3001 Veritabanı Yönetim Sistemleri", "font-size:22px;line-height:1.5")))
 
 # Giriş: neden yaptık. Az yazı, konuşma bizde. Sayılar 2. yarışmadan (competitor_equity, agent_decision).
-def dusus(x, y, w, h, n, seed):
-    """Aşağı giden mum grafiği: koyu zeminde kırmızı ağırlıklı."""
-    r, p, o, adim = random.Random(seed), 0.82, [], w / n
-    for i in range(n):
-        yeni = min(0.95, max(0.05, p + r.uniform(-0.13, 0.07)))
-        ust, alt = max(p, yeni) + r.uniform(0.01, 0.05), min(p, yeni) - r.uniform(0.01, 0.05)
-        renk, cx = ("#3ec28f" if yeni >= p else KIRMIZI), x + adim * (i + 0.5)
-        o.append(f'<path d="M{cx:.1f},{y + h * (1 - ust):.1f} V{y + h * (1 - alt):.1f}" stroke="{renk}" stroke-width="4"/>'
-                 f'<rect x="{cx - adim * 0.3:.1f}" y="{y + h * (1 - max(p, yeni)):.1f}" width="{adim * 0.6:.1f}" '
-                 f'height="{max(5, h * abs(yeni - p)):.1f}" fill="{renk}"/>')
-        p = yeni
+# DLTA, 3 Şubat - 4 Nisan 2025 günlük mumları (demo piyasası, price_bar): %30 düşüş.
+DLTA = ((106.23, 106.35, 103.74, 105.07), (105.07, 105.33, 102.19, 102.34), (102.34, 103.61, 101.56, 103.17), (103.17, 104.96, 100.63, 104.80),
+        (104.80, 105.13, 100.71, 101.08), (101.08, 102.21, 100.65, 101.13), (101.13, 102.79, 100.91, 101.63), (101.63, 103.24, 101.07, 101.30),
+        (101.30, 101.38, 94.12, 96.17), (96.17, 97.63, 95.59, 96.92), (96.92, 97.69, 95.66, 95.98), (95.98, 97.19, 95.06, 96.15),
+        (96.15, 98.90, 95.92, 98.25), (98.25, 100.29, 97.86, 99.49), (99.49, 99.79, 96.91, 98.13), (98.13, 98.49, 96.23, 96.62),
+        (96.62, 98.58, 96.06, 98.46), (98.46, 98.73, 89.29, 89.45), (89.45, 89.73, 86.28, 86.34), (86.34, 86.84, 85.35, 85.84),
+        (85.84, 86.68, 85.41, 85.48), (85.48, 87.36, 85.23, 87.17), (87.17, 87.86, 85.66, 85.69), (85.69, 89.78, 85.21, 89.44),
+        (89.44, 90.49, 88.63, 89.78), (89.78, 90.75, 89.11, 89.20), (89.20, 89.88, 87.40, 88.83), (88.83, 89.66, 87.72, 88.28),
+        (88.28, 90.63, 88.22, 90.09), (90.09, 90.39, 89.01, 89.30), (89.30, 90.59, 89.22, 89.42), (89.42, 90.03, 88.69, 89.13),
+        (89.13, 90.62, 87.52, 88.48), (88.48, 88.73, 84.23, 84.53), (84.53, 85.33, 79.22, 79.52), (79.52, 79.68, 77.15, 78.56),
+        (78.56, 78.87, 75.63, 76.53), (76.53, 76.58, 74.86, 74.89), (74.89, 76.33, 74.56, 75.72), (75.72, 76.01, 74.73, 75.90),
+        (75.90, 76.21, 74.74, 75.02), (75.02, 75.28, 73.14, 74.76), (74.76, 76.28, 74.68, 75.83), (75.83, 76.53, 75.27, 76.13),
+        (76.13, 76.67, 73.55, 74.64))
+
+
+def mum_grafigi(x, y, w, h, mumlar_):
+    alt, ust = min(m[2] for m in mumlar_), max(m[1] for m in mumlar_)
+    py = lambda v: y + h * (ust - v) / (ust - alt)
+    adim, o = w / len(mumlar_), []
+    for i, (ac, yuk, dus, kap) in enumerate(mumlar_):
+        renk, cx = ("#3ec28f" if kap >= ac else KIRMIZI), x + adim * (i + 0.5)
+        o.append(f'<path d="M{cx:.1f},{py(yuk):.1f} V{py(dus):.1f}" stroke="{renk}" stroke-width="2.5"/>'
+                 f'<rect x="{cx - adim * 0.32:.1f}" y="{py(max(ac, kap)):.1f}" width="{adim * 0.64:.1f}" height="{max(3, py(min(ac, kap)) - py(max(ac, kap))):.1f}" fill="{renk}"/>')
     return "".join(o)
 
 
-def etiket(yazi, renk):
-    return f'<span style="display:inline-block;border:3px solid {renk};color:{renk};font-size:26px;font-weight:700;padding:10px 20px;margin-right:18px">{yazi}</span>'
+# G1 Neden çekiniyoruz: soru ve düşen bir hisse, gerisi konuşmada
+S.append(("koyu", zemin(mum_grafigi(560, 90, 650, 540, DLTA))
+          + k(70, 120, "Hiç borsada<br>işlem yaptınız mı?", "font-size:64px;font-weight:700;line-height:1.15;color:#fff")))
 
-
-# G1 Neden çekiniyoruz
-S.append(("koyu", zemin(dusus(560, 70, 650, 470, 22, 5))
-          + k(70, 120, "Hiç borsada<br>işlem yaptınız mı?", "font-size:64px;font-weight:700;line-height:1.15;color:#fff")
-          + k(70, 590, etiket("Kaybetme korkusu", "#ff8a80") + etiket("Nereden başlamalı?", "#ffe28a") + etiket("Hata gerçek paraya mal olur", "#a9b6c6"))))
-
-# G2 Risksiz alan
-S.append(("", k(70, 60, "Gerçek fiyatlar, sanal para", "font-size:44px;font-weight:700")
-          + k(70, 190, f'<div style="font-size:104px;font-weight:700;color:{YESIL};line-height:1;white-space:nowrap">10.000 $</div>'
-                       f'<div style="font-size:30px;margin-top:18px">Kaybedersen sadece öğrenirsin.</div>', "width:520px")
-          + k(70, 500, f'<div style="font-size:24px;line-height:1.7;color:{GRI}">Canlı kripto fiyatları, saniyede bir<br>İstersen geçmişe dön, o günü yeniden oyna</div>')
-          + k(640, 150, '<img src="ekran_trade.png" style="width:580px;border:1px solid #d5dbe0;box-shadow:0 14px 40px rgba(24,33,47,.18)">')))
+# G2 Risksiz alan: canlı sitenin ekranı
+S.append(("", k(70, 46, "Gerçek fiyatlar, sanal para", "font-size:44px;font-weight:700")
+          + k(70, 130, '<img src="ekran_trade.png" style="width:1140px;display:block">', "width:1140px;height:540px;overflow:hidden;border:2px solid #dfe3e6")))
 
 # G3 Yapay zekâ ne kadar iyi
 BATTLE = (("Gemini", "gemini-neon-4-low", 15.99, MAVI), ("Claude", "claude-opus-5-5", 10.01, TURUNCU), ("ChatGPT", "chatgpt-6.1-sol-medium", 6.65, YESIL))
@@ -160,23 +164,22 @@ S.append(("", k(70, 46, "Yapay zekâ ne kadar iyi?", "font-size:44px;font-weight
           + "".join(k(70, 204 + i * 120, f'<div style="font-size:30px;font-weight:700">{a}</div><div style="font:15px Menlo,monospace;color:{GRI}">{m}</div>', "width:250px")
                     + k(330 + g * OLCEK + 16, 218 + i * 120, f"+%{g:.2f}".replace(".", ","), f"font-size:34px;font-weight:700;color:{r}")
                     for i, (a, m, g, r) in enumerate(BATTLE))
-          + k(bh - 170, 572, f'<b>Hiçbir şey yapmasan: +%{BUYHOLD:.2f}</b>'.replace(".", ","), "width:340px;text-align:center;font-size:22px")
-          + k(70, 630, "Sadece biri “alıp beklemeyi” geçti, o da az farkla.", "font-size:26px;font-weight:600")))
+          + k(bh - 170, 572, f'<b>Hiçbir şey yapmasan: +%{BUYHOLD:.2f}</b>'.replace(".", ","), "width:340px;text-align:center;font-size:22px")))
 
-# G4 İnsana ne katar
-def kart(ajan, renk, alinti):
-    return (f'<div style="border-left:8px solid {renk};background:#f5f7f8;padding:22px 26px;height:250px">'
-            f'<div style="font-size:21px;font-weight:700;color:{renk}">{ajan}</div>'
-            f'<div style="font-size:27px;line-height:1.45;margin-top:12px">“{alinti}”</div></div>')
+
+# G4 İnsana ne katar: Claude'un 27 Ocak kararı, veritabanında durduğu gibi
+def metin_hucresi(x, y, w, tablo, ad, metin):
+    return k(x, y, f'<div style="font:15px/20px Menlo,monospace;color:{GRI}">{ad}</div><div style="font-size:24px;font-weight:600;line-height:1.35">{metin}</div>',
+             f"width:{w}px;padding:9px 14px 12px;border-bottom:3px solid {RENK[tablo]};background:{VURGU}")
 
 
 S.append(("", k(70, 46, "İnsana ne katar?", "font-size:44px;font-weight:700")
-          + k(70, 112, "Aynı gün, birbirinden habersiz iki karar", f"font-size:24px;color:{GRI}")
-          + k(70, 180, kart("Claude, 22. gün", TURUNCU, "Aldıktan hemen sonra not düşürüldü, neredeyse %6 geriledi. Alma sebebim kalmadı, satıyorum."), "width:540px")
-          + k(670, 180, kart("Gemini, 22. gün", MAVI, "Not düşürülmesinin ardından yüksek hacimle kırıldı, girişten %5,77 aşağıda. Zararı kesip nakdi koruyoruz."), "width:540px")
-          + k(70, 470, f'<div style="font-size:21px;font-weight:700;color:{GRI}">Claude’un kendine yazdığı ders</div>'
-                       f'<div style="font-size:30px;font-weight:600;margin-top:8px">“Seni pozisyona sokan haber tersine dönerse umut etme, hemen çık.”</div>', "width:1140px")
-          + k(70, 636, "Çeviri; asıl metinler agent_decision ve agent_lesson tablolarında.", f"font-size:18px;color:{GRI}")))
+          + kayit(130, "agent_decision", (("id", "23", 90), ("competitor_id", "2", 180), ("sim_time", "2025-01-27 21:00", 290)), 70)
+          + metin_hucresi(70, 238, 1140, "agent_decision", "rationale",
+                          "TKR_01 was downgraded right after I bought it and is down almost 6%; the reason for the trade is gone, so cutting it. …")
+          + kayit(390, "trade_order", (("id", "30", 80), ("decision_id", "23", 160, 1), ("side", "sell", 100), ("status", "filled", 130)), 70)
+          + kayit(390, "agent_lesson", (("source_decision_id", "23", 250, 1),), 610)
+          + metin_hucresi(610, 498, 600, "agent_lesson", "lesson", "When the news that justified a small position reverses, exit quickly instead of hoping.")))
 
 # 2 Yol haritası
 S.append(("", k(70, 60, "Deniz 10.000 dolar sanal parayla başlıyor", "font-size:44px;font-weight:700")
