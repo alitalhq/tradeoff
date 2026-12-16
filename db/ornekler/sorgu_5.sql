@@ -1,4 +1,4 @@
--- Karne: en az 2 işlem kapatan yatırımcıların kâr/zarar özeti
+-- Karne: en az 3 işlem kapatan yatırımcıların kâr/zarar özeti
 SELECT u.display_name                                                    AS yatirimci,
        count(*)                                                          AS kapanan_islem,
        count(*) FILTER (WHERE r.pnl > 0)                                 AS karli,
@@ -13,5 +13,5 @@ JOIN app_user u  ON u.id = p.user_id
 JOIN asset a     ON a.id = r.asset_id
 WHERE r.review_type = 'rule'
 GROUP BY u.id, u.display_name
-HAVING count(*) >= 2
+HAVING count(*) >= 3
 ORDER BY net_kar DESC;

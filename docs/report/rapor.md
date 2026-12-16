@@ -6,7 +6,7 @@
 
 **Ad Soyad:** Ahmet Bilal Yazıcıoğlu · **Öğrenci Numarası:** 170424014\
 **Ad Soyad:** Ali Talha Yurtseven · **Öğrenci Numarası:** 170424526\
-**Dönem:** 2026–2027 Güz · **Tarih:** 14.12.2026\
+**Dönem:** 2026–2027 Güz · **Tarih:** 16.12.2026\
 **Kaynak kod:** github.com/alitalhq/tradeoff
 
 </div>
@@ -50,7 +50,7 @@ sorgu sonuçları depodaki SQL dosyalarının (`docs/report/sql/`) gerçek çık
 
 Sunucu ORM kullanmaz; bütün sorgular açık SQL'dir ve iş kurallarının mümkün olanı veritabanında
 durur. Böylece bir kural API'yi atlayan bir yazma işleminde de geçerlidir. Şema numaralı
-migration dosyalarıyla (`db/migrations/000…013`) kurulur; uygulanan dosyalar `schema_migration`
+migration dosyalarıyla (`db/migrations/000…014`) kurulur; uygulanan dosyalar `schema_migration`
 tablosunda izlenir.
 
 Bir oturumun saati ilerlediğinde sunucu sırasıyla: bekleyen emirleri yeni çubuğun açılışından
@@ -140,6 +140,7 @@ Ara rapordan sonra eklenen tablolar: `session_asset`, `corporate_action_applied`
 | `apply_corporate_actions` | fonksiyon | Saat ilerlerken bölünme ve temettüleri portföylere uygular |
 | `portfolio_equity_curve` | fonksiyon | Portföy değerinin oturum boyunca seyri |
 | `portfolio_scorecard` | fonksiyon | Karnenin özet sayıları (getiri, kazanma oranı, en büyük düşüş…) |
+| `open_main_account`, `reset_main_account` | saklı yordam | Ana hesabı açar; baştan başlarken eskisini kapatıp yenisini açar (API de bunları çağırır) |
 
 ### 4.4 Fiziksel tasarım
 
@@ -407,8 +408,8 @@ Ana ekran Binance'in canlı verisiyle, diğerleri demo piyasasıyla çalışan u
 
 | Kapsam | Araç | Sayı |
 |---|---|---|
-| Sunucu ve veritabanı | pytest, gerçek PostgreSQL | 368 test |
-| İstemci | Vitest, Testing Library | 90 test |
+| Sunucu ve veritabanı | pytest, gerçek PostgreSQL | 371 test |
+| İstemci | Vitest, Testing Library | 92 test |
 | Rapor scriptleri | pytest (`tests/test_report_sql.py`) | 4 test |
 
 - Sunucu testleri sahte veritabanı kullanmaz: her çalıştırmada test veritabanı sıfırdan kurulur ve
