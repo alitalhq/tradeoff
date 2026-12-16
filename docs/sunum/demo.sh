@@ -49,8 +49,8 @@ ara() {
 # SLAYTLAR
 # ---------------------------------------------------------------------
 
-# 1-4 ve 11 sadece anlatılır. Bir slaytı demodan çıkarmak için numarasını silmek yeterli.
-SLAYTLAR="5 6 7 8 9 10"
+# 1-4, 11 ve 13 sadece anlatılır. Bir slaytı demodan çıkarmak için numarasını silmek yeterli.
+SLAYTLAR="5 6 7 8 9 10 12"
 
 baslik() {
     case "$1" in
@@ -60,15 +60,17 @@ baslik() {
         8)  echo "JOIN, GROUP BY, HAVING" ;;
         9)  echo "View ve saklı yordam" ;;
         10) echo "Oturum geleceği göremez" ;;
+        12) echo "Ajan yarışması" ;;
     esac
 }
 
 slayt_5()  { sql tetikleyici; }
 slayt_6()  { sql transaction_commit; ara; sql transaction_rollback; }
 slayt_7()  { sql dml_1; sql dml_2; ara; sql dml_4; sql dml_5; }
-slayt_8()  { sql sorgu_1; ara; sql sorgu_4; }
+slayt_8()  { sql sorgu_1; }
 slayt_9()  { sql view; ara; sql yordam; sql view; }
 slayt_10() { sql gelecek; }
+slayt_12() { sql sorgu_4; }
 
 # ---------------------------------------------------------------------
 # HAZIRLIK
