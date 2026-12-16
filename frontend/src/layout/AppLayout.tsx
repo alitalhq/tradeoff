@@ -2,11 +2,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { BriefcaseBusiness, ChartCandlestick, History, LogOut, Swords, Trophy } from "lucide-react";
 import { NavLink, Outlet, useNavigate } from "react-router";
 import { useLogout, useMe } from "../api/auth";
-import { useSession } from "../api/hooks";
+import { useQuotes, useSession } from "../api/hooks";
 import { useSessionSocket } from "../api/ws";
 import { SessionClock, type SessionStatus } from "../components/SessionClock";
 import { useActiveSession } from "../session/ActiveSession";
 import { applyMessage } from "../session/stream";
+import { newestQuote } from "../trade/live";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV = [
@@ -27,6 +28,7 @@ function LiveSessionClock({ sessionId }: { sessionId: number }) {
   const session = useSession(sessionId);
   useSessionSocket(sessionId, (message) => applyMessage(client, sessionId, message));
   const data = session.data;
+  const quotes = useQuotes(data?.mode === "live");
   return (
     <SessionClock
       simTime={data?.sim_time}
@@ -34,6 +36,7 @@ function LiveSessionClock({ sessionId }: { sessionId: number }) {
       endAt={data?.end_at}
       status={data?.status as SessionStatus | undefined}
       periods={data?.periods}
+      pricedAt={newestQuote(quotes.data)}
     />
   );
 }

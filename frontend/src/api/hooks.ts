@@ -44,8 +44,9 @@ export function useResetAccount() {
 }
 
 /** Coin prices; kept current by the account's socket, refetched now and then in case it drops. */
-export function useQuotes() {
+export function useQuotes(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: queryKeys.quotes,
     queryFn: () => unwrap(api.GET("/api/market/quotes")),
     refetchInterval: 30_000,
