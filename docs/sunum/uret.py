@@ -1,5 +1,6 @@
 """Slaytları üretir: python3 docs/sunum/uret.py"""
 import os
+import random
 import subprocess
 from html import escape
 from pathlib import Path
@@ -7,92 +8,257 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
-CSS = """
-@page { size: 1280px 720px; margin: 0 }
-* { box-sizing: border-box }
-body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #000; font-size: 25px; line-height: 1.45 }
-section { width: 1280px; height: 720px; position: relative; overflow: hidden; background: #fff; padding: 46px 70px; break-after: page }
-h1 { font-size: 60px; margin: 0 0 14px } h2 { font-size: 36px; margin: 0 0 26px } h3 { font-size: 24px; margin: 22px 0 8px }
-p { margin: 0 0 14px } ul { margin: 0; padding-left: 30px } li { margin: 0 0 10px }
-pre { font: 19px/1.45 Menlo, Consolas, monospace; margin: 0 }
-table { border-collapse: collapse; font-size: 22px } td, th { border: 1px solid #000; padding: 6px 14px; text-align: left }
-td.s, th.s { text-align: right }
-.iki { display: flex; gap: 50px } .iki > div { flex: 1 }
-.no { position: absolute; right: 40px; bottom: 24px; font-size: 17px }
+# Her tablo grubunun rengi bütün slaytlarda aynıdır.
+MAVI, MOR, YESIL, TURUNCU, PEMBE, GRI = "#2b6fd6", "#7b52c7", "#0e9267", "#e37a12", "#d23c77", "#5f6f80"
+KIRMIZI, SIYAH, SOLUK = "#d3382f", "#1d2430", "#dfe3e6"
+RENK = {"app_user": MAVI, "sim_session": MOR, "portfolio": YESIL, "trade_order": YESIL, "fill": YESIL,
+        "asset": TURUNCU}
+
+CSS = f"""
+@page {{ size: 1280px 720px; margin: 0 }}
+* {{ box-sizing: border-box }}
+body {{ margin: 0; font-family: "Avenir Next", "Segoe UI", Arial, sans-serif; color: {SIYAH}; -webkit-print-color-adjust: exact }}
+section {{ width: 1280px; height: 720px; position: relative; overflow: hidden; background: #fff; break-after: page }}
+section.kapak {{ background: {YESIL}; color: #fff }}
+h1 {{ font-size: 104px; margin: 0; line-height: 1 }}
+svg.zemin {{ position: absolute; left: 0; top: 0 }}
+.k {{ position: absolute }}
+.no {{ position: absolute; right: 44px; bottom: 26px; font-size: 17px; color: {GRI} }}
+code, pre {{ font-family: Menlo, Consolas, monospace }}
+pre {{ margin: 0; font-size: 19px; line-height: 1.5 }}
 """
 
 
-def tablo(basliklar, satirlar, sag=()):
-    def satir(etiket, hucreler):
-        return "<tr>" + "".join(
-            f'<{etiket}{" class=s" if i in sag else ""}>{h}</{etiket}>' for i, h in enumerate(hucreler)) + "</tr>"
-    return "<table>" + satir("th", basliklar) + "".join(satir("td", s) for s in satirlar) + "</table>"
+def k(x, y, icerik, stil=""):
+    return f'<div class="k" style="left:{x}px;top:{y}px;{stil}">{icerik}</div>'
 
 
-def kod(metin):
-    return f"<pre>{escape(metin)}</pre>"
+def zemin(icerik):
+    oklar = "".join(
+        f'<marker id="ok{ad}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">'
+        f'<path d="M0,0 L10,5 L0,10 z" fill="{renk}"/></marker>' for ad, renk in (("s", SIYAH),))
+    return f'<svg class="zemin" width="1280" height="720"><defs>{oklar}</defs>{icerik}</svg>'
 
 
-SLAYTLAR = [
-    """<div style="padding-top:200px;text-align:center"><h1>Tradeoff</h1><p>Sanal parayla alım satım uygulaması</p>
-<p style="margin-top:70px">Ali Talha Yurtseven 170424526<br>Ahmet Bilal Yazıcıoğlu 170424014</p>
-<p>BLM3001 Veritabanı Yönetim Sistemleri</p></div>""",
+def ok(d, ad="s", kalin=4):
+    renk = {"s": SIYAH, "k": KIRMIZI, "p": PEMBE}[ad]
+    return f'<path d="{d}" fill="none" stroke="{renk}" stroke-width="{kalin}" marker-end="url(#ok{ad})"/>'
 
-    """<h2>Proje</h2><div class="iki"><div style="flex:0 0 400px"><ul><li>10.000 dolar sanal para</li><li>Canlı kripto fiyatları</li>
-<li>Alım, satım ve sıralama</li><li>Geçmiş tarihli oturumlar</li><li>PostgreSQL, FastAPI, React</li></ul></div>
-<div><img src="../report/img/trade.png" style="width:690px"></div></div>""",
 
-    """<h2>Tablolar ve ilişkiler</h2><div style="text-align:center"><img src="er.png" style="height:570px"></div>""",
+def mumlar(x, y, w, h, n, seed):
+    r, p, o, adim = random.Random(seed), 0.2, [], w / n
+    for i in range(n):
+        yeni = min(0.93, max(0.08, p + r.uniform(-0.10, 0.16)))
+        ust, alt = max(p, yeni) + r.uniform(0.01, 0.06), min(p, yeni) - r.uniform(0.01, 0.06)
+        renk, cx = ("#ffffff" if yeni >= p else "#ffc93c"), x + adim * (i + 0.5)
+        o.append(f'<path d="M{cx:.1f},{y + h * (1 - ust):.1f} V{y + h * (1 - alt):.1f}" stroke="{renk}" stroke-width="4"/>'
+                 f'<rect x="{cx - adim * 0.33:.1f}" y="{y + h * (1 - max(p, yeni)):.1f}" width="{adim * 0.66:.1f}" '
+                 f'height="{max(5, h * abs(yeni - p)):.1f}" fill="{renk}"/>')
+        p = yeni
+    return "".join(o)
 
-    "<h2>Normalizasyon</h2>" + '<div class="iki"><div style="flex:0 0 470px"><h3 style="margin-top:0">Önce: haber_ham</h3>'
-    + tablo(["id", "headline", "asset_ids"], [["1", "Teknoloji sek...", "1, 2"], ["2", "Alfa yeni...", "1"]])
-    + '</div><div><h3 style="margin-top:0">news</h3>' + tablo(["id", "headline"], [["1", "Teknoloji sek..."], ["2", "Alfa yeni..."]])
-    + '</div><div><h3 style="margin-top:0">news_asset</h3>' + tablo(["news_id", "asset_id"], [["1", "1"], ["1", "2"], ["2", "1"]]) + "</div></div>"
-    + '<h3 style="margin-top:34px">Diğer ayrıştırmalar</h3>'
-    + tablo(["Kural", "Sonuç"], [["2NF", "asset, price_bar ve llm_provider, llm_model"], ["3NF", "sector, exchange, asset"], ["BCNF", "agent, competitor"]]),
 
-    "<h2>Kısıtlar ve tetikleyiciler</h2><h3>Gerçekleşen işlem değiştirilemez</h3>"
-    + kod("UPDATE fill SET price = 1 WHERE id = 1;\nERROR:  fill_is_immutable")
-    + "<h3>Oturum saati geri alınamaz</h3>"
-    + kod("UPDATE sim_session SET sim_time = sim_time - interval '1 day' ...\nERROR:  clock_moved_backwards")
-    + "<h3>Nakit eksiye düşemez</h3>"
-    + kod("UPDATE portfolio SET cash = -1 WHERE id = 1;\nERROR:  ... violates check constraint \"portfolio_cash_check\""),
+ADIMLAR = ("Kayıt", "Hesap", "Alış", "Satış", "Sıralama")
+EKRAN, VURGU = "#18212f", "#ffe28a"
 
-    '<h2>Transaction</h2><div class="iki"><div><h3 style="margin-top:0">20 adet alış</h3>'
-    + kod("BEGIN;\nINSERT INTO trade_order ...\nUPDATE sim_session ...\nINSERT INTO fill ...\nCOMMIT;")
-    + '<p style="margin-top:24px">Emir gerçekleşir, nakit düşer.</p></div><div><h3 style="margin-top:0">5.000 adet alış</h3>'
-    + kod("BEGIN;\nINSERT INTO trade_order ...\nINSERT INTO fill ...\nERROR:  portfolio_cash_check\nROLLBACK")
-    + '<p style="margin-top:24px">Para yetmez, emir de geri alınır.</p></div></div>',
 
-    "<h2>INSERT, UPDATE, DELETE</h2>"
-    + tablo(["Komut", "Tablo", "İşlem"], [["INSERT", "trade_order", "Limit emri verme"], ["UPDATE", "trade_order", "Bekleyen emri iptal etme"],
-                                          ["INSERT", "news, news_asset", "Haber ekleme ve hisselere bağlama"], ["DELETE", "news", "Haberi bağlantılarıyla silme"]])
-    + '<div style="margin-top:34px">' + kod("UPDATE trade_order o\nSET status = 'cancelled'\nFROM portfolio p JOIN app_user u ON u.id = p.user_id\n"
-                                            "WHERE p.id = o.portfolio_id\n  AND u.email = 'ayse@example.com'\n  AND o.status = 'pending' ...") + "</div>",
+def serit(aktif):
+    """Üstteki adım şeridi: hikâyenin neresindeyiz."""
+    o = ""
+    for i, ad in enumerate(ADIMLAR):
+        acik = i == aktif
+        o += k(70 + i * 232, 34, f"{i + 1}. {ad}", f"width:222px;height:42px;line-height:42px;text-align:center;font-size:21px;font-weight:700;"
+                                                    f"background:{YESIL if acik else '#eaeef0'};color:{'#fff' if acik else GRI}")
+    return o
 
-    "<h2>JOIN, GROUP BY, HAVING</h2><p>5’ten fazla işlem yapan kullanıcılar</p>"
-    + '<div class="iki"><div style="flex:0 0 570px">'
-    + kod("SELECT u.display_name, count(f.id),\n       sum(f.price * f.quantity)\nFROM app_user u\nJOIN portfolio p   ON p.user_id = u.id\n"
-          "JOIN trade_order o ON o.portfolio_id = p.id\nJOIN fill f        ON f.order_id = o.id\nGROUP BY u.id, u.display_name\n"
-          "HAVING count(f.id) > 5\nORDER BY 3 DESC;")
-    + "</div><div>" + tablo(["Kullanıcı", "İşlem", "Hacim ($)"], [["Zeynep Arslan", "9", "34.087,09"], ["Elif Şahin", "9", "22.863,41"],
-                                                                 ["Ayşe Demir", "9", "21.401,58"], ["Mehmet Kaya", "7", "16.698,70"]], (1, 2)) + "</div></div>",
 
-    '<h2>View ve saklı yordam</h2><div class="iki"><div><h3 style="margin-top:0">account_leaderboard</h3><p>Hesap değerlerini hesaplar.</p>'
-    + tablo(["Sıra", "Kullanıcı", "Değer ($)"], [["1", "Zeynep Arslan", "10.135,40"], ["2", "Ayşe Demir", "10.062,58"], ["3", "Elif Şahin", "10.021,11"],
-                                               ["4", "Mehmet Kaya", "9.928,83"], ["5", "Can Yıldız", "9.761,50"]], (2,))
-    + '</div><div><h3 style="margin-top:0">reset_main_account</h3><p>Hesabı sıfırlar.</p>' + kod("CALL reset_main_account(4);")
-    + '<ul style="margin-top:22px"><li>Açık hesabı kapatır</li><li>Bekleyen emirleri iptal eder</li><li>10.000 dolarlık yeni hesap açar</li></ul></div></div>',
+def hikaye(aktif, baslik, ekran, veritabani, not_=""):
+    """Solda Deniz'in gördüğü ekran, sağda veritabanında olan."""
+    S.append(("", serit(aktif) + k(70, 100, baslik, "font-size:40px;font-weight:700")
+              + k(70, 176, "Deniz’in ekranı", f"font-size:22px;font-weight:700;color:{GRI}")
+              + k(500, 176, "Veritabanı", f"font-size:22px;font-weight:700;color:{GRI}")
+              + k(70, 214, ekran, f"width:370px;height:370px;background:{EKRAN};color:#fff;padding:26px 28px")
+              + veritabani + (k(500, 606, not_, "width:710px;font-size:24px;font-weight:600") if not_ else "")))
 
-    "<h2>Geçmiş tarihli oturum</h2><p>Fiyatlar oturum saatine kadar okunur.</p>"
-    + kod("SELECT b.*\nFROM price_bar b\nJOIN sim_session s ON s.id = p_session_id\nWHERE b.asset_id = p_asset_id\n  AND b.bar_end <= s.sim_time ...")
-    + '<div style="margin-top:30px">' + tablo(["Tablodaki gün", "Oturumun gördüğü gün"], [["522", "381"]]) + "</div>",
 
-    """<h2>Raporlar</h2><ul><li>Ara Rapor 1</li><li>Ara Rapor 2</li><li>Final Raporu</li></ul>
-<p style="margin-top:34px">github.com/alitalhq/tradeoff</p><p style="margin-top:90px;font-size:34px">Sorular</p>""",
-]
+def kayit(y, tablo, sutunlar, x=500):
+    """Tablo satırı. sutunlar: (ad, değer, genişlik[, vurgulu])"""
+    renk, w = RENK[tablo], sum(c[2] for c in sutunlar)
+    o = k(x, y, tablo, f"width:{w}px;background:{renk};color:#fff;font:600 20px/38px Menlo,monospace;padding:0 14px")
+    cx = x
+    for ad, deger, gen, *v in sutunlar:
+        o += k(cx, y + 38, f'<div style="font:15px/20px Menlo,monospace;color:{GRI}">{ad}</div><div style="font-size:23px;font-weight:600;white-space:nowrap">{deger}</div>',
+               f"width:{gen}px;height:70px;padding:9px 14px;border-bottom:3px solid {renk};background:{VURGU if v and v[0] else '#f5f7f8'}")
+        cx += gen
+    return o
 
-govde = "".join(f'<section>{s}<div class="no">{i}</div></section>' for i, s in enumerate(SLAYTLAR, 1))
+
+def alan(ad, deger):
+    return (f'<div style="font-size:17px;color:#a9b6c6">{ad}</div><div style="background:#273347;font-size:21px;padding:7px 12px;margin:3px 0 13px">{deger}</div>')
+
+
+def dugme(yazi, renk=YESIL):
+    return f'<div style="background:{renk};font-size:23px;font-weight:700;text-align:center;padding:11px;margin-top:8px">{yazi}</div>'
+
+
+def buyuk(ust, deger, alt="", renk="#fff"):
+    return (f'<div style="font-size:20px;color:#a9b6c6">{ust}</div><div style="font-size:44px;font-weight:700;color:{renk};line-height:1.25">{deger}</div>'
+            f'<div style="font-size:21px">{alt}</div>')
+
+
+def degisim(eski, yeni):
+    return f'<span style="color:#8b8468;text-decoration:line-through;font-weight:500">{eski}</span> {yeni}'
+
+
+S = []
+
+# 1 Kapak
+S.append(("kapak", zemin(mumlar(640, 90, 570, 520, 13, 8)) + k(70, 190, "<h1>Tradeoff</h1>")
+          + k(74, 318, "Sanal parayla alım satım", "font-size:36px")
+          + k(74, 560, "Ali Talha Yurtseven<br>Ahmet Bilal Yazıcıoğlu<br>BLM3001 Veritabanı Yönetim Sistemleri", "font-size:22px;line-height:1.5")))
+
+# 2 Yol haritası
+S.append(("", k(70, 60, "Deniz 10.000 dolar sanal parayla başlıyor", "font-size:44px;font-weight:700")
+          + k(70, 124, "Her tıklamada veritabanında ne oluyor?", f"font-size:28px;color:{GRI}")
+          + zemin("".join(ok(f"M{x},300 H{x + 24}") for x in (276, 512, 748, 984)))
+          + "".join(k(70 + i * 236, 220, f'<div style="background:{r};color:#fff;height:160px;padding:24px 18px"><div style="font-size:24px">{i + 1}</div>'
+                                         f'<div style="font-size:32px;font-weight:700;line-height:1.3">{ad}</div></div>'
+                                         f'<div style="font:600 18px/1.6 Menlo,monospace;color:{r};margin-top:14px">{t}</div>', "width:200px")
+                    for i, (ad, t, r) in enumerate((("Kayıt", "app_user", MAVI), ("Hesap", "sim_session<br>portfolio", MOR), ("Alış", "trade_order<br>fill", YESIL),
+                                                    ("Satış", "trade_order<br>fill", YESIL), ("Sıralama", "view", TURUNCU))))
+          + k(70, 560, "PostgreSQL, FastAPI, React. Fiyatlar Binance’ten canlı geliyor.", "font-size:24px")))
+
+# 3 Kayıt
+hikaye(0, "Deniz kayıt oluyor",
+       alan("Ad", "Deniz Aydın") + alan("E-posta", "deniz@example.com") + alan("Parola", "••••••••") + dugme("Kayıt ol"),
+       kayit(214, "app_user", (("id", "6", 80), ("email", "deniz@example.com", 270), ("display_name", "Deniz Aydın", 180), ("password_hash", "$argon2id$...", 180)))
+       + k(500, 366, f'<b style="color:{MAVI}">INSERT</b>: bir satır eklendi.', "font-size:26px")
+       + k(500, 440, f'Aynı e-postayla ikinci kayıt:', "font-size:24px")
+       + k(500, 482, "ERROR: duplicate key ... app_user_email_key", f"background:{KIRMIZI};color:#fff;font:600 19px Menlo,monospace;padding:12px 16px"),
+       "E-posta UNIQUE. Parolanın kendisi değil, özeti saklanıyor.")
+
+# 4 Hesap
+hikaye(1, "Hesabı açılıyor",
+       buyuk("Hesap değeri", "10.000,00 $", "Hedef: 20.000 $") + '<div style="margin-top:38px;font-size:21px;line-height:1.7;color:#c8d2df">Elinde coin yok<br>İşlem yok</div>',
+       k(500, 214, f'<b style="color:{MOR}">CALL</b> open_main_account(6);', "font:24px Menlo,monospace")
+       + kayit(276, "sim_session", (("id", "12", 90), ("owner_user_id", "6", 190), ("mode", "live", 140), ("status", "running", 180)))
+       + kayit(420, "portfolio", (("id", "15", 90), ("session_id", "12", 190), ("cash", "10.000,00", 320, 1))),
+       "Saklı yordam iki tabloyu birlikte dolduruyor.")
+
+# 5 Alış emri
+hikaye(2, "AVAX almak istiyor",
+       '<div style="font-size:26px;font-weight:700;margin-bottom:18px">AVAX al</div>' + alan("Adet", "500") + alan("Nakit", "10.000,00 $") + dugme("Satın al"),
+       kayit(214, "trade_order", (("id", "54", 90), ("portfolio_id", "15", 170), ("side", "buy", 110), ("quantity", "500", 130), ("status", "pending", 180, 1)))
+       + kayit(390, "portfolio", (("id", "15", 90), ("cash", "10.000,00", 250))),
+       "Emir yazıldı ama henüz gerçekleşmedi. Nakit aynı.")
+
+# 6 Gerçekleşme
+hikaye(2, "Yeni fiyat geliyor, emir gerçekleşiyor",
+       buyuk("AVAX", "6,00 $") + f'<div style="background:{YESIL};font-size:22px;font-weight:700;padding:12px 16px;margin:28px 0 22px">500 AVAX alındı</div>' + buyuk("Nakit", "7.000,00 $"),
+       kayit(214, "fill", (("order_id", "54", 130), ("price", "6,00", 130), ("quantity", "500", 130)))
+       + k(920, 250, "satır eklenir", f"font-size:24px;font-weight:700;color:{YESIL}")
+       + zemin(ok("M590,330 V392") + ok("M1010,330 V392") + f'<path d="M588,330 H1012" stroke="{SIYAH}" stroke-width="4"/>')
+       + k(640, 344, "tetikleyici: trg_fill_apply", f"width:330px;text-align:center;font-size:23px;font-weight:700;color:{PEMBE}")
+       + kayit(400, "portfolio", (("cash", degisim("10.000", "7.000,00"), 340, 1),))
+       + kayit(400, "trade_order", (("status", degisim("pending", "filled"), 340, 1),), 870),
+       "Hepsi tek transaction: ya üçü birden olur ya hiçbiri.")
+
+# 7 Para yetmezse
+hikaye(2, "Parası yetmezse?",
+       '<div style="font-size:26px;font-weight:700;margin-bottom:18px">AVAX al</div>' + alan("Adet", "5.000") + alan("Tutar", "30.000,00 $")
+       + f'<div style="background:{KIRMIZI};font-size:22px;font-weight:700;padding:12px 16px;margin-top:16px">Nakit yetersiz</div>',
+       k(500, 214, f'<pre style="font-size:21px;line-height:1.6">BEGIN;\nINSERT INTO fill ...\n<b style="color:{KIRMIZI}">ERROR: portfolio_cash_check</b>\nROLLBACK;</pre>')
+       + k(930, 238, f'<b>CHECK (cash >= 0)</b><br>Nakit −23.000 olacaktı.', "width:290px;font-size:23px;line-height:1.5")
+       + kayit(420, "portfolio", (("cash", "7.000,00", 220),)) + kayit(420, "trade_order", (("status", "rejected", 170, 1), ("reject_reason", "insufficient_cash", 280)), 760),
+       "Nakit değişmedi, emir reddedildi.")
+
+# 8 Satış
+hikaye(3, "Fiyat yükseliyor, satıyor",
+       buyuk("AVAX", "7,20 $", "6,00’dan alınmıştı") + f'<div style="background:{KIRMIZI};font-size:22px;font-weight:700;padding:12px 16px;margin:18px 0">500 AVAX satıldı</div>'
+       + buyuk("Nakit", "10.600,00 $", "", "#6fe0b5"),
+       kayit(214, "trade_order", (("side", "sell", 130, 1), ("quantity", "500", 130), ("status", "filled", 150)))
+       + kayit(346, "fill", (("price", "7,20", 130, 1), ("quantity", "500", 130)))
+       + kayit(478, "portfolio", (("cash", degisim("7.000", "10.600,00"), 410, 1),))
+       + k(960, 240, f'<span style="color:{GRI}">alış</span> 500 × 6,00<br><span style="color:{GRI}">satış</span> 500 × 7,20<br><b style="font-size:38px;color:{YESIL}">+600 $</b>', "font-size:25px;line-height:1.6"),
+       "Aynı tablolar, aynı tetikleyici. Bu sefer nakit artıyor.")
+
+# 9 Sıralama
+ISIMLER = (("Deniz", "10.600,00"), ("Zeynep", "10.135,40"), ("Ayşe", "10.062,58"), ("Elif", "10.021,11"), ("Mehmet", "9.928,83"), ("Can", "9.761,50"))
+hikaye(4, "Birinci sıraya çıkıyor",
+       "".join(f'<div style="font-size:22px;padding:10px 12px;margin-bottom:5px;{"background:" + VURGU + ";color:" + SIYAH + ";font-weight:700" if i == 0 else "background:#273347"}">'
+               f'<span style="display:inline-block;width:34px">{i + 1}</span>{a}<span style="float:right">{d}</span></div>' for i, (a, d) in enumerate(ISIMLER)),
+       k(500, 214, f'<pre style="font-size:21px;line-height:1.6"><b style="color:{TURUNCU}">CREATE VIEW</b> account_leaderboard <b style="color:{TURUNCU}">AS</b>\nSELECT ... nakit + coinlerin değeri\nFROM <b style="color:{MOR}">sim_session</b>\n'
+                   f'JOIN <b style="color:{MAVI}">app_user</b>  ...\nJOIN <b style="color:{YESIL}">portfolio</b> ...</pre>')
+       + k(500, 440, f'<pre style="font-size:21px;line-height:1.6">SELECT display_name, equity\nFROM account_leaderboard\nORDER BY equity DESC;</pre>'),
+       "View veri saklamaz, her açılışta yeniden hesaplanır.")
+
+
+# 10 Şema
+def kutu(x, y, ad, w=178):
+    return k(x, y, ad, f"width:{w}px;background:{RENK[ad]};color:#fff;font:600 20px/58px Menlo,monospace;text-align:center")
+
+
+kareler, x = "", 70
+for ad, renk, n in (("Kullanıcı", MAVI, 3), ("Oturum", MOR, 4), ("İşlem", YESIL, 4), ("Piyasa", TURUNCU, 9), ("Yarışma", PEMBE, 9), ("Karne", GRI, 3)):
+    kareler += "".join(f'<rect x="{x + i * 32}" y="540" width="27" height="27" fill="{renk}"/>' for i in range(n))
+    kareler += f'<text x="{x}" y="598" font-size="20" font-weight="600" fill="{renk}">{ad}</text>'
+    x += n * 32 + 24
+S.append(("", k(70, 46, "Deniz’in geçtiği tablolar", "font-size:44px;font-weight:700")
+          + zemin("".join(f'<path d="M{a},189 H{a + 62}" stroke="{SIYAH}" stroke-width="4"/>' for a in (244, 484, 724, 964))
+                  + "".join(f'<text x="{a + 6}" y="178" font-size="19" font-weight="700">1</text><text x="{a + 40}" y="178" font-size="19" font-weight="700">{n}</text>' for a, n in ((244, "N"), (484, "N"), (724, "N"), (964, "1")))
+                  + f'<path d="M879,218 V320" stroke="{SIYAH}" stroke-width="4"/><text x="890" y="242" font-size="19" font-weight="700">N</text><text x="890" y="312" font-size="19" font-weight="700">1</text>' + kareler)
+          + kutu(70, 160, "app_user") + kutu(310, 160, "sim_session") + kutu(550, 160, "portfolio") + kutu(790, 160, "trade_order") + kutu(1030, 160, "fill") + kutu(790, 320, "asset")
+          + k(70, 290, f'<b>Normalizasyon</b><br>Emirde coinin adı değil, <code style="font-size:21px">asset_id</code> duruyor.<br>Ad tek yerde, <code style="font-size:21px">asset</code> tablosunda.', "width:620px;font-size:25px;line-height:1.55")
+          + k(70, 470, "Veritabanının tamamı: 32 tablo", "font-size:28px;font-weight:700")))
+
+# 11 Sorgu
+cubuk, yazi = "", ""
+for i, (ad, n, hacim) in enumerate((("Zeynep", 9, 34087.09), ("Can", 5, 28836.50), ("Elif", 9, 22863.41), ("Ayşe", 8, 20316.98), ("Mehmet", 7, 16698.70))):
+    y, w, can = 170 + i * 82, hacim / 34087.09 * 400, ad == "Can"
+    cubuk += f'<rect x="770" y="{y}" width="{w:.0f}" height="50" fill="{"#fff" if can else MAVI}" stroke="{KIRMIZI if can else MAVI}" stroke-width="3" stroke-dasharray="{"8 6" if can else "0"}"/>'
+    yazi += k(640, y + 8, ad, "width:118px;text-align:right;font-size:24px;font-weight:600")
+    yazi += k(784, y + 11, f"{int(hacim):,} $, {n} işlem".replace(",", ".", 1), f"font-size:20px;font-weight:600;color:{KIRMIZI if can else '#fff'};white-space:nowrap")
+S.append(("", k(70, 46, "En aktif yatırımcılar kim?", "font-size:44px;font-weight:700") + zemin(cubuk) + yazi
+          + k(70, 162, f"""<pre style="line-height:1.62">SELECT u.display_name,
+       count(f.id),
+       sum(f.price * f.quantity)
+FROM <b style="color:{MAVI}">app_user</b> u
+JOIN <b style="color:{YESIL}">portfolio</b> p   ON ...
+JOIN <b style="color:{YESIL}">trade_order</b> o ON ...
+JOIN <b style="color:{YESIL}">fill</b> f        ON ...
+GROUP BY u.id, u.display_name
+<b style="color:{KIRMIZI}">HAVING count(f.id) > 5</b>
+ORDER BY 3 DESC;</pre>""")
+          + k(770, 592, "Can 5 işlemde kaldığı için HAVING eliyor", f"font-size:22px;font-weight:600;color:{KIRMIZI}")))
+
+
+def cizgi(degerler, x0, adim_x, alt, ust, y0, h):
+    return " ".join(f"{x0 + i * adim_x:.1f},{y0 + h * (1 - (v - alt) / (ust - alt)):.1f}" for i, v in enumerate(degerler))
+
+
+# 12 Ajanlar: competitor_equity tablosundaki örnek kayıtlar (db/seed/ornek_veri.sql)
+YARIS = (("Momentum", "+%34,26", PEMBE, 7, (10000, 10184, 11280, 11256, 12139, 11675, 12268, 13426)),
+         ("Haberci", "+%8,20", TURUNCU, 4, (10000, 10082, 9906, 9990, 9838, 10084, 10642, 10820)),
+         ("Zeynep (insan)", "+%5,98", GRI, 4, (10000, 10246, 9912, 9828, 10442, 10598, 10598, 10598)),
+         ("Temkinli", "+%4,15", MAVI, 4, (10000, 10045, 10078, 9964, 10186, 10047, 10284, 10415)))
+etiket_y = (282, 466, 496, 526)
+S.append(("", k(70, 46, "Yapay zekâ da aynı yoldan işlem yapıyor", "font-size:44px;font-weight:700")
+          + zemin("".join(ok(f"M{x},157 H{x + 46}") for x in (300, 590, 880))
+                  + "".join(f'<path d="M70,{300 + 260 * (1 - (v - 9500) / 4000):.0f} H700" stroke="{SOLUK}" stroke-width="2"/>' for v in (10000, 11000, 12000, 13000))
+                  + "".join(f'<polyline points="{cizgi(d, 70, 90, 9500, 13500, 300, 260)}" fill="none" stroke="{r}" stroke-width="{w}" stroke-linejoin="round"/>' for _, _, r, w, d in reversed(YARIS)))
+          + "".join(k(70 + i * 290, 136, f'<div style="background:{r};color:#fff;font-size:22px;font-weight:700;padding:8px 14px">{a}</div><div style="font-size:19px;padding:6px 2px">{b}</div>', "width:224px")
+                    for i, (a, b, r) in enumerate((("Fiyatı okur", "ve haberleri", TURUNCU), ("Modele sorar", "al, sat, bekle", SIYAH), ("Gerekçesini yazar", "agent_decision", PEMBE), ("Emir verir", "trade_order", YESIL))))
+          + "".join(k(716, y, f"{ad} {g}", f"font-size:23px;font-weight:700;color:{r};white-space:nowrap") for (ad, g, r, _, _), y in zip(YARIS, etiket_y))
+          + k(960, 330, "“Zirveden dönüş başladı, azaltıyorum.”", "width:250px;font-size:22px;line-height:1.4") + k(960, 400, "Momentum’un bir kararı", f"font-size:18px;color:{GRI}")
+          + k(70, 612, "Örnek veri: kararları ve sonuçları gösterim için biz girdik.", f"font-size:20px;color:{GRI}")))
+
+# 13 Kapanış
+S.append(("kapak", zemin(mumlar(760, 150, 440, 420, 10, 21))
+          + k(70, 120, "Sorular?", "font-size:84px;font-weight:700")
+          + k(74, 290, "Ara Rapor 1<br>Ara Rapor 2<br>Final Raporu", "font-size:30px;line-height:1.6")
+          + k(74, 500, "github.com/alitalhq/tradeoff", "font:600 27px Menlo,monospace;color:#ffe08a")))
+
+govde = "".join(f'<section class="{s}">{ic}' + ("" if s else f'<div class="no">{i}</div>') + "</section>" for i, (s, ic) in enumerate(S, 1))
 kaynak = HERE / "sunum.html"
 kaynak.write_text(f'<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><title>Tradeoff</title><style>{CSS}</style>{govde}</html>')
 subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--allow-file-access-from-files",
